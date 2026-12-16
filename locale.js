@@ -14,7 +14,7 @@ const GameLocale = (() => {
     }
     return tags.includes(parts[0]) ? parts[0] : null;
   }
-  function resolve() {return preference !== 'auto' ? preference : [...(navigator.languages||[]),navigator.language].map(match).find(Boolean)||'ko';}
+  function resolve() {return preference !== 'auto' ? preference : [...(navigator.languages||[]),navigator.language].map(match).find(Boolean)||'zh-Hans';}
   let language = resolve();
   document.documentElement.lang=language;
   const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');

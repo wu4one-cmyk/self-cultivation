@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ko">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8fdcc9">
-<title>나 기르기</title>
+<title>养一个自己 · 温柔陪伴版</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="나 기르기">
+<meta property="og:title" content="养一个自己 · 温柔陪伴版">
 <meta property="og:url" content="https://aaffffffffff123-lang.github.io/self-cultivation/">
 <meta property="og:image" content="https://aaffffffffff123-lang.github.io/self-cultivation/preview.png?v=1">
 <meta property="og:image:width" content="1200">
@@ -497,8 +497,8 @@ body.look-editing #mlHeading,body.look-editing #mlHint,body.ng-intro #mlHeading,
 </style>
 
 <style>.game-language{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto;font:700 13px/1.3 system-ui,sans-serif;letter-spacing:0}.game-language select{padding:6px 8px;border:1px solid currentColor;border-radius:8px;background:#fff;color:#24201e;font:inherit;cursor:pointer}html:lang(zh) body,html:lang(ja) body{word-break:normal}.ng-intro-card .game-language{display:flex;justify-content:flex-end;margin:0 0 12px}#settingsModal .game-language{justify-content:space-between}.ng-intro-card,.look-sheet{overflow-wrap:break-word}html:lang(en) .ng-intro-card :is(#ngGameTitle,#ngTitleHeading){font-size:clamp(30px,9vw,52px)}html:lang(en) .mode{font-size:clamp(10px,2.4vw,15px);white-space:normal}html:lang(ja) .ng-privacy,html:lang(zh) .ng-privacy{word-break:normal}</style>
-<script src="messages.js?v=2"></script>
-<script src="locale.js" data-game="self-cultivation"></script>
+<script src="messages.js?v=3"></script>
+<script src="locale.js?v=2" data-game="self-cultivation"></script>
 </head>
 <body>
 <canvas id="world" aria-label="캐릭터가 서 있는 화면. 누르거나 쓸어서 때리고, 달래기 모드에서는 쓰다듬습니다."></canvas>
@@ -4285,36 +4285,36 @@ function newVillain() {
 // 맞는 캐릭터의 일반 대사.
 // 피격 추임새와 플레이어 쪽 대사는 이 목록으로 바꾸지 않는다.
 const CHARACTER_LINES = [
-  '외로워',
-  '아무도 내 편이 아니야',
-  '연락 오는 사람이 없어',
-  '내가 없어져도 아무도 모를 거야',
-  '대화할 사람이 없어',
-  '나 좀 알아봐 줘',
-  '잘했다고 한 번만 말해 줘',
-  '칭찬받고 싶어',
-  '사랑 받고 싶어',
-  '기대고 싶어',
-  '나는 왜 이 모양일까',
-  '나는 뭘 해도 안 돼',
-  '나 같은 게 뭘 하겠어',
-  '다들 나보다 잘나 보여',
-  '나는 쓸모가 없어',
-  '너무 힘들어',
-  '그냥 다 그만두고 싶어',
-  '버티기 힘들어',
-  '쉬고 싶어',
-  '누가 나 좀 챙겨 줘',
-  '안아 줘',
-  '옆에 있어 줘',
-  '나 혼자 두지 마',
-  '괜찮다고 말해 줘',
-  '버림받을까 봐 무서워',
-'다들 떠날 것 같아',
-'출근하는 게 무서워',
-'내일이 무서워',
-'나는 사랑 받을 자격이 없는 거 같아'
+  '有你在，我就很安心',
+  '谢谢你爱我，我也很爱你',
+  '被你照顾着，我觉得好幸福',
+  '我想一直和你在一起',
+  '抱抱我好不好',
+  '有你陪着我，什么都不怕',
+  '今天也辛苦你啦',
+  '我最喜欢你了',
+  '我会好好照顾自己的',
+  '你是我最温暖的依靠',
+  '想靠在你怀里待一会儿',
+  '看到你我就开心',
+  '我愿意慢慢变好',
+  '谢谢你一直陪着我',
+  '我不再一个人啦',
+  '你说的话我都记在心里',
+  '我们一起慢慢长大吧',
+  '累了就歇一歇，我陪着你',
+  '我也想对你好',
+  '有你在身边真好',
+  '我会勇敢一点的',
+  '请多抱抱我',
+  '我值得被好好爱着',
+  '我现在感觉好多了',
+  '能被你爱着，我很幸运',
+  '我爱你，谢谢你爱我',
+  '我们一起加油',
+  '有你在，我就不孤单'
 ];
+
 
 
 // 빈 줄과 중복 문장은 정리한다. 개수·글자 수를 잘라내지는 않는다.
@@ -4364,7 +4364,7 @@ function chooseDialogue(list,who,preferred=''){
 function rememberDialogue(who,text){
   if(!text)return;const h=RECENT_DIALOGUE[who];h.push(text);if(h.length>5)h.splice(0,h.length-5);
 }
-function pickCharacterLine(){return chooseDialogue(characterPool,'character')||'너무 힘들어';}
+function pickCharacterLine(){return chooseDialogue(characterPool,'character')||'我在这里，有你陪着我';}
 
 function speak(line, kind = '', dur, force = false) {
   const v = G.v;
@@ -5633,20 +5633,21 @@ function releaseGrab() {
 
 // 어느 몸짓에서 해도 말이 되는 위로. 모든 몸짓이 여기서 고른다.
 const CARE_COMMON=[
-  '힘들었지? 오늘도 정말 수고했어.','넌 잘하고 있어. 내가 알아.','오늘도 버티느라 애썼어.','잠깐 쉬어도 괜찮아.',
-  '괜찮아. 지금은 아무 말 안 해도 돼.','너무 애쓰지 않아도 괜찮아.','여기서는 괜찮은 척 안 해도 돼.','오늘 하루도 네 편이 되어줄게.',
-  '오늘도 정말 고생 많았어.','잘 버텼어. 정말로.','네가 여기 있어서 좋아.','아무것도 안 해도 돼.',
-  '잘했어. 정말 잘했어.','지금도 충분히 잘하고 있어.','오늘도 정말 수고했어.','여기까지 온 것만으로도 잘했어.',
-  '천천히 해도 돼.','힘들었지?','지금은 조금 쉬어도 괜찮아.'
+  '辛苦啦，今天也很努力呢。','你做得很好，我都看在眼里。','今天也坚持下来了，真了不起。','累了就先歇一会儿吧。',
+  '没关系，现在什么都不用说也可以。','不用勉强自己，慢慢来就好。','在这里不用逞强，做自己就好。','今天我也会一直站在你这边。',
+  '今天真的辛苦你了。','你撑过来了，真的很棒。','有你在，我觉得很安心。','什么都不做也没关系。',
+  '做得好，真的做得很好。','现在的你就已经足够好了。','今天也辛苦啦。','能走到这里，你已经很棒了。',
+  '慢慢来就好。','辛苦啦。','现在稍微休息一下也可以哦。'
 ];
-// 그 몸짓이 아니면 말이 안 되는 것만 따로 둔다. 그 몸짓을 시작할 때 먼저 나온다.
+// 每个动作专属的温柔台词。
 const CARE_ONLY={
-  hand:['잠깐, 이렇게 쉬고 있자.'],
-  hug:['말 안 해도 돼. 그냥 이러고 있자.','괜찮아. 잠깐 기대고 있어.','잠깐, 이렇게 쉬고 있자.'],
-  love:['사랑해. 그냥, 말해주고 싶었어.'],
-  clap:['너한테 박수 쳐주고 싶었어.'],
-  five:['손 줘. 하이파이브.']
+  hand:['来，就这样轻轻摸一摸吧。'],
+  hug:['不用说话，就这样抱着我就好。','没关系，靠在我怀里歇一会儿。','来，就这样抱一会儿吧。'],
+  love:['我爱你，只是想告诉你。','谢谢你爱我，我也爱你。'],
+  clap:['我想为你鼓鼓掌。'],
+  five:['把手给我，我们击个掌吧。']
 };
+
 // 몸짓별로 나올 수 있는 말 전체(자막 띠 높이 계산·디버그용).
 const CARE_LINES=Object.fromEntries(['comfort','hand','love','thumb','clap','five','hug']
   .map(k=>[k,[...(CARE_ONLY[k]||[]),...CARE_COMMON]]));
@@ -5688,7 +5689,7 @@ function careSay(group='comfort',force=false){
   if(group!=='five')queueCareReply(group);
 }
 function careIsAwkward(v){return G.mode==='care'&&!G.editing&&['stand','hug'].includes(v.state)&&!(v.ouch>0);}
-/* 달래기 대꾸: 내 말이 끝나면 캐릭터가 말풍선으로 받아친다. 대사·몸짓 선택은 아래 CARE_SNUB 구역에 있다. */
+/* 照料回应：玩家说完后，小人用气泡温柔回应。台词与动作选择见下方 CARE_WARM 区块。 */
 const CARE_REPLY_DELAY={comfort:.65,hand:.65,love:.65,thumb:.65,clap:.65,fiveHit:.65,fiveMiss:.65,hug:.65,release:.65};
 function careReplyDelay(group){return CARE_REPLY_DELAY[group]??.65;}
 function queueCareReply(group){}
@@ -5698,7 +5699,7 @@ function careFlipWeight(){
   const r=G.react;if(!r||!r.flip||!r.fired)return 0;
   return careWindow(r.t-r.delay,0,.26,1.9,2.35);
 }
-// 뻐큐 손 위치: 손가락 끝까지 머리(코·안경 여유 포함) 밖에 있고 팔이 닿는 곳을 매번 계산한다.
+// 手势指尖位置：指尖需在头部（鼻子、眼镜余量）之外，每次按手臂可达范围计算。
 function flipHandTarget(v){
   v.root.updateMatrixWorld(true);
   const T=v.torso,H=v.headMesh,c=T.worldToLocal(H.getWorldPosition(V3()));
@@ -6195,19 +6196,19 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ================= UI ================= */
 const HINTS = {
-  hand: '톡 잽 · 쓸기 훅 · 위로 쓸기 어퍼컷 · 흔들기 싸대기<br>꾹: 이마 딱밤 · 볼·코 당기기 · 몸통 잡아 내려치기',
-  tool:'누르기 내려치기 · 쓸기 휘두르기<br>빠르게 쓸수록 강하게 · 좌우 연속 가능',
-  pan:'톡 누르면 묵직한 한 방 · 옆으로 쓸면 스윙<br>빠르게 쓸수록 강하게 · 두꺼운 스테인 바닥',
-  bat:'톡 누르기 짧은 스윙 · 꾹 눌렀다 놓기 충전 스윙<br>옆으로 쓸기 후려치기 · 위로 쓸기 올려치기',
-  rope:'쓸기 채찍질 · 좌우 쓸기 연속 휘두르기<br>목·몸통 꾹 누르기 감기 · 당기고 놓으면 풀림',
-  tissue:'톡 · 슥 · 푸슥…<br>아무리 비장하게 휘둘러도 휴지는 휴지',
-  carehand: '머리 문지르기 쓰다듬기 · 누르기 토닥토닥<br>얼굴 문지르기 눈물·코피 닦기',
-  love:'사랑해를 누르면 손가락 하트와 한마디',
-  thumb:'엄지척을 누르면 칭찬을 건넵니다',
-  clap:'누르는 박자대로 짝, 짝 · 화면을 눌러도 박수',
-  five:'손을 내밀면 잠깐 기다린 뒤 손바닥을 톡',
-  hug:'꾹 누르는 동안 안기 · 손을 놓으면 풀립니다',
-  bandage: '다친 곳을 누르면 반창고를 붙입니다'
+  hand: '轻点戳一戳 · 左右滑动挥拳 · 向上滑动上勾拳 · 向下滑动下劈<br>按住额头弹脑瓜崩 · 按住脸颊/鼻子拖动捏脸 · 按住身体举起摇晃',
+  tool:'轻点向下砸 · 左右滑动挥扫<br>滑得越快越有力 · 可左右连续攻击',
+  pan:'轻点沉重下砸 · 左右滑动挥扫<br>滑得越快越有力 · 适合厚污渍地面',
+  bat:'轻点短挥 · 按住蓄力后松手满力挥击<br>左右滑动横扫 · 向上滑动上挑',
+  rope:'滑动鞭打 · 左右连续挥甩<br>按住脖子/身体缠绕 · 拖动拉紧、松手松开',
+  tissue:'轻点 · 滑动 · 噗咻…<br>再用力挥，纸巾也只是纸巾',
+  carehand: '抚摸头部揉揉 · 按住轻拍安抚<br>揉搓脸部擦眼泪、鼻血',
+  love:'点“说爱你”比出手指爱心并说一句话',
+  thumb:'点点赞按钮，送出夸奖',
+  clap:'跟着节奏拍手，也可以直接点画面鼓掌',
+  five:'伸出手稍等一下，再轻轻击掌',
+  hug:'按住期间抱抱 · 松手松开',
+  bandage: '点受伤的地方贴上创可贴'
 };
 function setHint() {
   GameLocale.html($('#hint'), G.mode === 'hit' ? (HINTS[G.tool]||HINTS.tool) : (HINTS[G.care==='hand'?'carehand':G.care]||HINTS.carehand));
@@ -7899,7 +7900,7 @@ const Slapstick = (() => {
     const g=G.ptr.grab={kind:'ankle',info,vel:m.vel,x0:event.clientX,y0:event.clientY};
     G.ptr.kind='grab';v._slapMotion=m;v.state='slap-held';v.stateT=0;
     G.lastAct=G.time;v.fear=Math.max(v.fear,.35);SFX.whoosh(0,true);hideSocialHands();
-    GameLocale.text($('#hint'), '몸을 좌우로 크게 쓸어 내려치기 · 가만히 들면 대롱대롱 · 손을 떼면 놓기');
+    GameLocale.text($('#hint'), '把身体左右大幅挥动下砸 · 静静按住会晃来晃去 · 松手就放下');
     return true;
   }
   const oldGrab=startGrab;
@@ -8337,7 +8338,7 @@ const AppearanceEditor=(()=>{
   function frame(dt){if(!E.isOpen||!E.model)return;if(E.dirty){E.model.applyLook(E.draft);E.dirty=false;cameraFit();}previewPose(dt);renderer.render(E.scene,E.camera);}
   function open(){
     if(E.isOpen||!G.v)return;
-    if(!['stand','hug','down'].includes(G.v.state)){say('잠깐, 똑바로 서면 바꿔 주세요!',1.6);return;}
+    if(!['stand','hug','down'].includes(G.v.state)){say('请先让小人站直，再更换外观哦～',1.6);return;}
     SFX.unlock();endHug();cancelPointer();stopSocial();clearAttacks();G.attacks=[];G.careAnim=null;handsRoot.children.forEach(o=>o.visible=false);G.hitstop=0;G.slowmo=0;G.shake=0;
     E.draft=clone(G.v.look);E.history=[clone(E.draft)];E.at=0;E.yaw=0;E.full=false;E.expression='neutral';E.time=0;E.drag=null;E.dirty=false;
     $$('.modal:not(#lookModal)').forEach(m=>{m.hidden=true;});
@@ -8362,10 +8363,10 @@ const AppearanceEditor=(()=>{
       setHint();fit();if(lying)updateVillain(G.v,0);updateCamera(.05);scene.updateMatrixWorld(true);renderer.render(scene,camera);updateCareButtons(true);refreshAppearanceButton();$('#appearanceBtn').focus({preventScroll:true});
     }
     window.__NG2?.afterAppearance(!failed && apply);
-    if(failed)say('외모 적용 중 문제가 생겨 게임 화면으로 돌아왔어요.',3);
+    if(failed)say('外观应用时出了点问题，已回到游戏画面。',3);
     else if (apply) {
       SFX.twinkle();
-      if (!stored) say('외모는 적용했지만 브라우저 저장에 실패했어요.', 3);
+      if (!stored) say('外观已经应用，但浏览器保存失败了。', 3);
     }
   }
   function thumbnail(){
@@ -9673,11 +9674,11 @@ if (G.tool==='brick') {
       GameLocale.text(ready,'FULL · 놓기');small.append(ready);
     }
   }
-  HINTS.chair='누른 채 의자 들기 · 움직여 조준<br><b class="impact-key">아래로 쓸고 놓기: 내려찍기</b> · <b class="impact-key">좌우로 쓸고 놓기: 후려치기</b>';
-  HINTS.brick='누른 채 조준 · <b class="impact-key">손을 놓으면 벽돌 던지기</b>';
-  HINTS.bat='톡: 일반 스윙 · <b class="impact-key">꾹 눌러 FULL → 놓기: 장외 홈런</b>';
+  HINTS.chair='按住举起椅子 · 移动瞄准<br><b class="impact-key">向下滑动后松手：下劈</b> · <b class="impact-key">左右滑动后松手：横扫</b>';
+  HINTS.brick='按住瞄准 · <b class="impact-key">松手就扔出砖头</b>';
+  HINTS.bat='轻点：普通挥棒 · <b class="impact-key">按住蓄满力 → 松手：本垒打</b>';
   const oldHint=setHint;
-  setHint=function(...args){const r=oldHint(...args);if(G.mode==='hit'&&G.tool==='rope')GameLocale.html($('#hint'), '캐릭터 누르기 · <b class="impact-key">드래그: 목 전용 당기기</b> · 놓으면 풀기');return r;};
+  setHint=function(...args){const r=oldHint(...args);if(G.mode==='hit'&&G.tool==='rope')GameLocale.html($('#hint'), '按住小人 · <b class="impact-key">拖动：只拉脖子</b> · 松手松开');return r;};
   const css=document.createElement('style');css.textContent=`
     #hitTools{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px}
     #hitTools .tool{min-height:79px;justify-content:flex-start;padding:4px 1px}
@@ -9776,49 +9777,19 @@ if (G.tool==='brick') {
 
   // 기존 욕. 받아칠 독백이 없을 때 여기서 고른다.
   const LINES = [
-    '죽어',
-    '씨발아',
-    '뒤져',
-    '찐따새끼',
-    '징징대지 마',
-    '니 인생',
-    '꼴값 떨지 마',
-    '지랄하네'
+    '嘿嘿，被你戳到啦',
+    '谢谢你陪我玩',
+    '我喜欢你这样对我',
+    '再来一下也没关系',
+    '有你在真好',
+    '我不生气哦',
+    '你最棒啦',
+    '嘿嘿，好痒呀'
   ];
 
-  // 이어치기: 캐릭터 독백 → 그 말을 받아치는 욕(독백마다 하나).
-  // 독백이 뜨고 PAIR_SEC초 안에 때리면 이 욕이 나오고, 아니면 위 LINES에서 고른다.
-  const RETORTS = {
-    '외로워': '징그러워',
-    '아무도 내 편이 아니야': '니가 누군데 새끼야',
-    '연락 오는 사람이 없어': '너한테 왜 해 븅신아',
-    '내가 없어져도 아무도 모를 거야': '있어도 몰라 새끼야',
-    '대화할 사람이 없어': '그럼 걍 입 다물고 살아 씨발아',
-    '나 좀 알아봐 줘': '나대지 마 씨발롬아',
-    '잘했다고 한 번만 말해 줘': '못.했.어.',
-    '칭찬받고 싶어': '개나소나 받으면 그게 칭찬이냐?',
-    '사랑 받고 싶어': '나가서 사랑 구걸이나 해 걸뱅아',
-    '기대고 싶어': '똑바로 서 이 씨발롬아',
-    '나는 왜 이 모양일까': '너니까 씨발아',
-    '나는 뭘 해도 안 돼': '그럼 씨발아 뭘 기대한 건데',
-    '나 같은 게 뭘 하겠어': '존나게 징징대기',
-    '다들 나보다 잘나 보여': '그게 억울하냐 이 미친 나르시시스트 새끼야?',
-    '나는 쓸모가 없어': '개폐급이니까',
-    '너무 힘들어': '엄살 부리지 마 씨발아',
-    '그냥 다 그만두고 싶어': '제대로 하는 것도 없는 새끼가 지랄한다',
-    '버티기 힘들어': '니가 버티긴 개뿔이 버텨',
-    '쉬고 싶어': '또 쉬어? 또 쉬어?',
-    '누가 나 좀 챙겨 줘': '지 똥도 못 닦는 븅신',
-    '안아 줘': '토 나온다 씨발아',
-    '옆에 있어 줘': '징그러운 새끼',
-    '나 혼자 두지 마': '제발 혼자 있어',
-    '괜찮다고 말해 줘': '좀 닥치고 있어도 괜찮아',
-    '버림받을까 봐 무서워': '주운 적도 없어 이 새끼야',
-'다들 떠날 것 같아': '온 적도 없어 이 새끼야',
-'출근하는 게 무서워': '그럼 굶어죽어',
-'내일이 무서워': '잠이나 처 자',
-'나는 사랑 받을 자격이 없는 거 같아': '맞아'
-  };
+  // 温柔版：不再回骂，只说可爱的话。
+  const RETORTS = {};
+
 
   const SHOW_MS = 1700;  // 말풍선 최소 표시 시간(긴 말은 글자 수만큼 더 오래)
   const GAP_MS = 250;    // 말풍선이 사라진 뒤 다음 말까지 쉬는 시간
@@ -9874,7 +9845,7 @@ if (G.tool==='brick') {
       line=RETORTS[whine.text];
       whine.used = true;
     }
-    if (!line) line = pickFrom(LINES) || '야.';
+    if (!line) line = pickFrom(LINES) || '嘿嘿';
 
     // 긴 말은 읽을 시간을 더 주고, 글자를 조금 줄여 두 줄 안에 넣는다.
     const ms = Math.min(4200, Math.max(SHOW_MS, 900 + line.length * 85));
@@ -9944,389 +9915,42 @@ if (G.tool==='brick') {
 })();
 
 
-/* CARE_SNUB_V1 — 기존 스크립트의 '시작' 주석 바로 위에 한 번만 추가 */
+/* CARE_WARM_V1 — 温柔安全依恋版：照料后小人用可爱中文回应，不再怼人/推开。 */
 (() => {
-  if (window.__SC_CARE_SNUB_V1) return;
-
-  
-
-
-  const replies = {
-    // 손바닥을 내밀어 말을 끊는다.
-    stop: [
-      '너나 잘해',
-      '아 좀 하나마나한 소리 좀 하지 마'
-    ],
-
-    // 양손을 뒤집으며 "그래서?" 하는 반응.
-    shrug: [
-      '네가 뭘 알아',
-      '어쩌라고', 
-      '너한테 들으니까 기분 좆같음'
-    ],
-
-    // 손으로 옆을 쓸어 치우고 고개를 돌린다.
-    brush: [
-      '꺼져'
-    ],
-
-    // 위아래로 훑어보고 턱을 든다.
-    inspect: [
-      '너 뭐 돼?',
-      '나대지 마',
-      '개깝치네',
-
-      '하지 마 기분 좆같게.',
-
-      '븅~신ㅋ'
-    ],
-
-    // 가운데 손가락을 내민다.
-    flip: [
-      '뻐큐',
-     '어쩌라고'
-
-    ]
+  if (window.__SC_CARE_WARM_V1) return;
+  const WARM_REPLIES = {
+    comfort: ['有你安慰我，心里暖暖的。', '谢谢你陪着我，我好多了。', '嗯，我听到啦，有你真好。'],
+    hand: ['被你摸摸头，好舒服呀。', '嘿嘿，再摸一下好不好。', '你的手好温暖。'],
+    hug: ['抱抱好安心，我不想松开。', '在你怀里好幸福。', '谢谢你抱我。'],
+    love: ['我也爱你，谢谢你爱我。', '听到你说爱我，我好开心。', '我最喜欢你啦。'],
+    thumb: ['嘿嘿，被你夸奖啦。', '我会继续努力的。', '谢谢你的鼓励。'],
+    clap: ['谢谢你为我鼓掌，我好开心。', '掌声收到啦，嘿嘿。'],
+    fiveHit: ['击掌成功！我们默契满满。', '啪！和你击掌真开心。'],
+    fiveMiss: ['没关系，再来一次好不好。', '手手没碰到，我们再试一次。'],
+    release: ['抱抱结束啦，谢谢你。', '被你抱着好安心。']
   };
-  // 이어치기: 내가 건넨 위로의 말 → 그 말에 맞춘 대꾸 [몸짓, 대사] (말마다 하나).
-  // 네 번에 한 번쯤은 위의 기존 대꾸에서 고른다. 꾹 안기 중처럼 그 몸짓을 못 쓰는 때는 가능한 몸짓으로 바꾼다.
-  const retorts = {
-    '힘들었지? 오늘도 정말 수고했어.': ['shrug', '지랄~'],
-    '넌 잘하고 있어. 내가 알아.': ['shrug', '너 뭐 돼?'],
-    '오늘도 버티느라 애썼어.': ['inspect', '깝치지 마라'],
-    '잠깐 쉬어도 괜찮아.': ['inspect', '나대지 마 븅신아'],
-    '괜찮아. 지금은 아무 말 안 해도 돼.': ['stop', '너나 닥쳐'],
-    '너무 애쓰지 않아도 괜찮아.': ['shrug', '너나 많이 해'],
-    '여기서는 괜찮은 척 안 해도 돼.': ['brush', '너 안 괜찮아보여 이미'],
-    '오늘 하루도 네 편이 되어줄게.': ['inspect', '자위하고 있네'],
-    '오늘도 정말 고생 많았어.': ['stop', '닥쳐 좀'],
-    '잘 버텼어. 정말로.': ['inspect', '버티는 거나 겨우 해라'],
-    '잠깐, 이렇게 쉬고 있자.': ['stop', '넌 그만 좀 쉬어야 돼 진짜로'],
-    '사랑해. 그냥, 말해주고 싶었어.': ['inspect', '이 새끼 자위해요!'],
-    '네가 여기 있어서 좋아.': ['brush', '우웩~'],
-    '아무것도 안 해도 돼.': ['shrug', '넌 좀 해'],
-    '잘했어. 정말 잘했어.': ['inspect', '아 기분 좆같네'],
-    '지금도 충분히 잘하고 있어.': ['inspect', '니 수준엔 잘하는 거겠지'],
-    '오늘도 정말 수고했어.': ['inspect', '븅신~ㅋ'],
-    '너한테 박수 쳐주고 싶었어.': ['shrug', '그래 많~이 쳐라'],
-    '여기까지 온 것만으로도 잘했어.': ['inspect', '나이를 똥구멍으로 처먹어도 여기까진 온다'],
-    '손 줘. 하이파이브.': ['brush', '혼자 많이 해'],
-    '천천히 해도 돼.': ['stop', '그럴수록 니 인생은 더 빨리 망함'],
-    '힘들었지?': ['brush', '이새끼 또 자위한다'],
-    '말 안 해도 돼. 그냥 이러고 있자.': ['stop', '뭐 하냐?'],
-    '괜찮아. 잠깐 기대고 있어.': ['brush', '니 앞가림이나 잘해'],
-    '지금은 조금 쉬어도 괜찮아.': ['stop', '그래 그렇게 평생 쉬어라']
+  const WARM_DELAY = { comfort: .65, hand: .65, love: .65, thumb: .65, clap: .65, fiveHit: .65, fiveMiss: .65, hug: .65, release: .65 };
+  let warmReact = null;
+  queueCareReply = function (group) {
+    if (G.mode !== 'care' || G.editing || !G.v) return;
+    const pool = WARM_REPLIES[group] || WARM_REPLIES.comfort;
+    const line = pick(pool);
+    warmReact = { v: G.v, line, group, gesture: group, flip: false, fired: false, t: 0, delay: WARM_DELAY[group] ?? .65 };
+    G.react = warmReact;
   };
-
-
-  const choices = {
-    comfort: ['inspect', 'shrug', 'stop', 'flip'],
-    hand: ['stop', 'brush', 'flip'],
-    love: ['inspect', 'brush', 'stop', 'flip'],
-    thumb: ['inspect', 'shrug', 'flip'],
-    clap: ['stop', 'brush', 'inspect', 'flip'],
-    fiveMiss: ['stop', 'brush', 'flip'],
-    hug: ['stop', 'brush'],
-    release: ['brush', 'inspect', 'flip']
-  };
-
-  // 감사/수줍음 분기는 사용하지 않는다.
-  // 같은 동작이 연속으로 나오는 것도 피한다.
-  queueCareReply = function(group) {
-    const v = G.v;
-
-    if (
-      !v || G.mode !== 'care' || G.editing ||
-      !['stand', 'hug'].includes(v.state)
-    ) return;
-
-    if (group === 'fiveHit') group = 'fiveMiss';
-
-    const pool = choices[G.hug ? 'hug' : group] || choices.comfort;
-    // 방금 내가 건넨 말에 짝지은 대꾸가 있으면 그걸 먼저 쓴다.
-    const said = G.lastCareLine && G.time - G.lastCareLine.t < 8 ? G.lastCareLine.text : '';
-    const paired = retorts[said];
-    let gesture,line;
-    // 이어치기 대꾸도 최근 5개 안에 한 말이면 일반 대꾸로 돌린다.
-    if(paired&&!RECENT_DIALOGUE.character.includes(paired[1])){
-      gesture=pool.includes(paired[0])?paired[0]:pick(pool);line=paired[1];
-    }else{
-      const options=pool.flatMap(gesture=>replies[gesture].map(line=>({gesture,line})));
-      const allowed=dialogueCandidates(options.map(x=>x.line),'character');
-      const fresh=options.filter(x=>allowed.includes(x.line)),other=fresh.filter(x=>x.gesture!==v._snubLast);
-      const choice=pick(other.length?other:fresh);gesture=choice.gesture;line=choice.line;
-    }
-
-    v._snubLast = gesture;
-    v._snubLine = line;
-
-    G.react = {
-      v,
-      group,
-      gesture,
-      line,
-      flip: gesture === 'flip',
-      fired: false,
-      t: 0,
-      delay: careReplyDelay(group)
-    };
-
-    if (G.social) G.social.noEcho = true;
-  };
-
-  careReplyLine = r => r.line || '똥싸고 있네 븅신';
-
-  updateCareReply = function(dt) {
-    const r = G.react;
-    if (!r) return;
-
-    if (
-      r.v !== G.v || G.mode !== 'care' || G.editing ||
-      !['stand', 'hug'].includes(r.v.state)
-    ) {
-      G.react = null;
-      return;
-    }
-
-    const a = G.social;
-
-    // Continue the reply clock during clapping; repeated claps never reset it.
-
+  careReplyLine = function (r) { return (r && r.line) || ''; };
+  updateCareReply = function (dt) {
+    const r = warmReact;
+    if (!r || r.v !== G.v) { warmReact = null; return; }
     r.t += dt;
-    // A local spoken player line finishes first; otherwise leave a short beat after the caption appears.
-    if(!r.fired&&CareVoice.isSpeaking())r.delay=Math.max(r.delay,r.t+.18);
-
     if (!r.fired && r.t >= r.delay) {
       r.fired = true;
-      const line = careReplyLine(r);
-
-      // 짧은 대사는 2초, 긴 대사는 글자 수에 맞춰 더 오래 표시.
-      const duration = clamp(
-        1.4 + line.length * .09,
-        2,
-        4.2
-      );
-
-      speak(line, '', duration, true);
-
-      // 민망한 홍조·자동 맞박수는 넣지 않는다.
-    }
-
-    if (
-      r.fired && r.t - r.delay > 2.5 &&
-      !(r.v.mouth.talk > 0)
-    ) {
-      G.react = null;
+      G.react = null; warmReact = null;
+      try { speak(r.line, '', 3, true); } catch (_) {}
     }
   };
-
-  // 기존 맞엄지·맞박수·머리 정리·옷 정리·포옹 반응을 대체.
-  poseSocialActor = function(v, dt) {
-    restoreCareActorHands(v);
-    if (!careIsAwkward(v)) return;
-
-    const r = G.react;
-    if (!r || r.v !== v || !r.fired) return;
-
-    if (r.gesture === 'flip') {
-      poseCareFlip(v);
-      return;
-    }
-
-    const t = r.t - r.delay;
-    const w = careWindow(t, 0, .25, 1.65, 2.2);
-    if (w <= .001) return;
-
-    const right = v.armRig[1];
-
-    if (r.gesture === 'stop') {
-      // 손바닥을 내보이며 "됐어".
-      // 얼굴 아래에서 한 번만 밀어낸다.
-      const p = flipHandTarget(v);
-      p.y = Math.min(p.y, .36);
-      p.z += carePulse(t, .22, .65) * .025;
-
-      poseCareArm(v, right, p, V3(0, 0, 1), w);
-
-    } else if (r.gesture === 'shrug') {
-      // 양쪽 손바닥을 위로.
-      // 박수처럼 두 손을 모으지 않는다.
-      const lift = carePulse(t, .20, .9);
-
-      for (const arm of v.armRig) {
-        const p = V3(
-          arm.s * (.38 + .025 * lift),
-          .23 + .04 * lift,
-          .21
-        );
-
-        poseCareArm(v, arm, p, V3(0, 1, .25), w);
-      }
-
-    } else if (r.gesture === 'brush') {
-      // 한 번 옆으로 쓸어 치우기.
-      // 인사처럼 계속 흔들지 않는다.
-      const sweep = ease(clamp((t - .28) / .55, 0, 1));
-
-      const p = V3(
-        .29 + .15 * sweep,
-        .26,
-        .27 - .07 * sweep
-      );
-
-      poseCareArm(v, right, p, V3(-.28, .06, 1), w);
-    }
-
-    // inspect는 손을 쓰지 않고 시선·턱으로만 반응한다.
-  };
-
-  careFace = function(v) {
-    const f = {
-      x: -.055,
-      y: .045,
-      z: 0,
-      px: .008,
-      py: 0,
-      open: .76,
-      brow: .025,
-      mouth: .018
-    };
-
-    const r = G.react;
-
-    if (r?.v === v && r.fired) {
-      const t = r.t - r.delay;
-      const w = careWindow(t, 0, .25, 1.65, 2.2);
-
-      f.open -= .10 * w;
-
-      if (r.gesture === 'inspect') {
-        // 위아래로 훑어본 뒤 턱을 들고 고개를 돌린다.
-        f.x -= .11 * w;
-
-        f.py = lerp(
-          .017,
-          -.017,
-          ease(clamp(t / .85, 0, 1))
-        ) * w;
-
-        f.y += .62 * careWindow(t, .9, 1.2, 1.65, 2.2);
-        f.px = .016 * w;
-
-      } else if (r.gesture === 'shrug') {
-        f.z = .11 * w;
-        f.brow = .055;
-
-      } else if (r.gesture === 'brush') {
-        f.y += .55 * w;
-        f.px = .020 * w;
-
-      } else {
-        f.x -= .07 * w;
-        f.y -= .23 * w;
-      }
-    }
-
-    // 놀라서 두 번 깜빡이는 동작은 제거.
-    // 기존 자연 눈깜빡임은 그대로 남는다.
-    return f;
-  };
-
-  const oldStart = startSocial;
-
-  startSocial = function(kind) {
-    const result = oldStart.apply(this, arguments);
-    const a = G.social;
-
-    if (a) a.noEcho = true;
-
-    if (
-      kind === 'five' &&
-      a?.kind === 'five' &&
-      a.phase === 'invite'
-    ) {
-      a.phase = 'snub';
-      a.requested = false;
-      queueCareReply('fiveMiss');
-      
-    }
-
-    return result;
-  };
-
-  // 손바닥을 눌러도 수락·성공 효과음·성공 횟수로 넘어가지 않는다.
-  requestHighFive = () => false;
-
-  const oldSocial = updateSocial;
-
-  updateSocial = function(dt) {
-    if (G.social) G.social.noEcho = true;
-
-    const result = oldSocial.apply(this, arguments);
-    const a = G.social;
-
-    if (a?.kind === 'five' && a.phase === 'snub') {
-      
-
-      if (a.t > 2.6) {
-        G.social = null;
-        hideSocialHands();
-      }
-    }
-
-    return result;
-  };
-
-  const oldRender = renderSocialHands;
-
-  renderSocialHands = function(dt) {
-    const a = G.social;
-    const v = G.v;
-
-    if (a?.kind !== 'five' || a.phase !== 'snub') {
-      return oldRender.apply(this, arguments);
-    }
-
-    if (!v || G.mode !== 'care') return false;
-
-    ensureSocialRigs();
-
-    Object.values(RIG.care).forEach(h => h.visible = false);
-    RIG.open.forEach(h => h.visible = false);
-
-    // 나는 손을 내밀었다가, 거절당하고 혼자 내린다.
-    const hand = RIG.open[0];
-    const w = careWindow(a.t, 0, .30, 1.35, 2.15);
-
-    const target = v.headMesh
-      .getWorldPosition(V3())
-      .add(V3(-.48, -.27, .70));
-
-    hand.visible = w > .001;
-    hand.position.copy(camRest(-1, -.85)).lerp(target, w);
-    orient(hand, V3(0, 0, -1), V3(0, 1, 0));
-
-    
-    return true;
-  };
-
-  HINTS.five = '손을 내밀어 하이파이브 청하기';
-
-  window.__SC_CARE_SNUB_V1 = { version: 1 };
-
-  if (window.__api) {
-    Object.assign(window.__api, {
-      queueCareReply,
-      careReplyLine,
-      updateCareReply,
-      poseSocialActor,
-      careFace,
-      startSocial,
-      requestHighFive,
-      updateSocial,
-      renderSocialHands
-    });
-  }
+  window.__SC_CARE_WARM_V1 = { version: 1 };
+  if (window.__api) Object.assign(window.__api, { queueCareReply, careReplyLine, updateCareReply });
 })();
 
 /* ROOM_UI_V1 — 다른 패치 뒤, '시작' 주석 바로 위에 한 번만 추가 */
@@ -10807,7 +10431,7 @@ if (G.tool==='brick') {
 
     if (!wounded(v) && !courses.get(v)) {
       popText(
-        '이미 멀쩡!',
+        '已经好好的啦！',
         v.headMesh.getWorldPosition(V3()),
         'pat',
         28
@@ -10914,13 +10538,13 @@ if (G.tool==='brick') {
       if (awaitingMedicineReply.delete(v)) {
         // 첫 치료에 대한 대꾸가 직전 독백에 가려지지 않게 한다.
         BUB.until = 0;
-        speak('이제 마음이 다 풀렸니?', '', 3, true);
+        speak('现在心里舒服多了吗？', '', 3, true);
       }
-      popText(`회복 ${count}/${DOSES}`, p, 'pat', 28);
+      popText(`恢复 ${count}/${DOSES}`, p, 'pat', 28);
     } else {
       const healed = fullHeal(v);
       popText(
-        '회복 완료!',
+        '恢复完成！',
         healed.headMesh.getWorldPosition(V3()),
         'pat',
         34
@@ -11890,7 +11514,7 @@ function ngPoseHug(v,dt){
 
   /* Keep the eight-item grid intact; feeding and washing are mode buttons. */
   const modes=$('.modes');
-  for(const [mode,label] of [['feed','나 먹이기'],['wash','나 씻기기']]){
+  for(const [mode,label] of [['feed','喂食物'],['wash','洗澡'],['sleep','睡觉']]){
     const b=document.createElement('button');b.className='mode';b.dataset.mode=mode;
     GameLocale.text(b, label);b.setAttribute('aria-pressed','false');modes.append(b);
     b.addEventListener('click',()=>{
@@ -11902,7 +11526,7 @@ function ngPoseHug(v,dt){
   const itemHelp=document.createElement('div');itemHelp.id='ngItemHelp';itemHelp.setAttribute('role','status');
   itemHelp.setAttribute('aria-live','polite');modes.after(itemHelp);
   const auxPanel=document.createElement('div');auxPanel.id='ngAuxPanel';auxPanel.hidden=true;
-  GameLocale.html(auxPanel, '<span class="ng-action-icon" aria-hidden="true">🚿</span><p></p><progress id="ngCleanProgress" max="1" value="0" aria-label="씻기기 진행" hidden></progress>');
+  GameLocale.html(auxPanel, '<span class="ng-action-icon" aria-hidden="true">🚿</span><p></p><progress id="ngCleanProgress" max="1" value="0" aria-label="清洗进度" hidden></progress>');
 
 
 
@@ -11911,14 +11535,19 @@ function ngPoseHug(v,dt){
   // light: 얇은 조각이라 박히지 않고 튕긴다 / firm: 컵·캔처럼 찌그러지지 않는다
   // rx·rz: 바닥에 놓일 때의 자세 / bite: 먹는 소리
   const FOOD_MENU=Object.freeze([
-    {name:'햄버거',stain:'#c2703a',splat:.22,bite:'soft'},
-    {name:'피자',stain:'#cf5330',splat:.22,bite:'soft'},
-    {name:'치킨',stain:'#c1803c',splat:.18,bite:'crisp',rx:.30},
-    {name:'컵라면',stain:'#d95f33',splat:.27,bite:'slurp',firm:true},
-    {name:'감자칩',stain:'#e0b45f',splat:.09,bite:'crisp',light:true,rx:.62},
-    {name:'도넛',stain:'#e2c187',splat:.18,bite:'soft'},
-    {name:'아이스크림',stain:'#f0d6bf',splat:.23,bite:'soft',firm:true,rz:-1.30},
-    {name:'콜라',stain:'#5a3222',splat:.26,bite:'drink',firm:true,rz:1.45}
+    {name:'汉堡',stain:'#c2703a',splat:.22,bite:'soft'},
+    {name:'披萨',stain:'#cf5330',splat:.22,bite:'soft'},
+    {name:'炸鸡',stain:'#c1803c',splat:.18,bite:'crisp',rx:.30},
+    {name:'拉面',stain:'#d95f33',splat:.27,bite:'slurp',firm:true},
+    {name:'薯片',stain:'#e0b45f',splat:.09,bite:'crisp',light:true,rx:.62},
+    {name:'甜甜圈',stain:'#e2c187',splat:.18,bite:'soft'},
+    {name:'冰淇淋',stain:'#f0d6bf',splat:.23,bite:'soft',firm:true,rz:-1.30},
+    {name:'可乐',stain:'#5a3222',splat:.26,bite:'drink',firm:true,rz:1.45},
+    {name:'米饭',stain:'#e8d9b8',splat:.16,bite:'soft'},
+    {name:'面包',stain:'#d9a86a',splat:.16,bite:'soft'},
+    {name:'苹果',stain:'#d84a3a',splat:.18,bite:'crisp'},
+    {name:'牛奶',stain:'#eef2f6',splat:.14,bite:'drink',firm:true,rz:1.45},
+    {name:'蔬菜',stain:'#7fbf5a',splat:.15,bite:'crisp'}
   ]);
   let foodBag=[];
   function nextFood(){
@@ -11934,26 +11563,27 @@ function ngPoseHug(v,dt){
  
   const help={
     hit:{
-      hand:[['톡','잽'],['좌우로 쓸기','훅'],['좌우로 왕복','연속 따귀'],['위로 쓸기','어퍼컷'],['아래로 쓸기','내려치기'],['이마를 꾹','딱밤'],['볼·코를 꾹 누르고 당기기','얼굴 잡기'],['몸통을 꾹 잡고 움직이기','들어 올리기·흔들기·바닥에 내려치기']],
-      rope:[['캐릭터를 누른 채 드래그','목에 줄을 걸어 당기기'],['손 놓기','풀기'],'더 멀리 당길수록 팽팽해집니다'],
-      brick:[['톡톡','팔을 젖혔다가 연속 투척'],['누른 채 겨냥하고 놓기','던지기'],'맞은 벽돌은 튕겨 바닥에 떨어집니다'],
-      hammer:[['톡','내려치기'],['옆으로 쓸기','후려치기'],['위로 쓸기','올려치기'],['좌우로 왕복','연속 공격']],
-      pan:[['톡','무거운 내려치기'],['좌우로 쓸기','휘두르기'],['위로 쓸기','올려치기'],['좌우로 왕복','연속 공격']],
-      bat:[['톡','짧은 스윙'],['좌우로 쓸기','후려치기'],['위로 쓸기','올려치기'],['꾹 눌러 모았다 놓기','풀차지 스윙']],
-      chair:[['누른 채 들어 올리기','겨냥'],['아래·옆으로 휘두르며 놓기','의자 공격'],'위로 들기만 하면 공격하지 않습니다'],
-      tissue:[['얼굴에 톡','마시멜로 먹이기']]
+      hand:[['轻点','戳一戳'],['左右滑动','挥拳'],['左右往返','连续拍打'],['向上滑动','上勾拳'],['向下滑动','下劈'],['按住额头','弹脑瓜崩'],['按住脸颊·鼻子拖动','捏脸'],['按住身体移动','举起·摇晃·砸地']],
+      rope:[['按住角色拖动','把绳子套上拉扯'],['松手','松开'],'拉得越远越紧'],
+      brick:[['轻点','挥臂后连续投掷'],['按住瞄准后松手','投掷'],'打中会弹落到地上'],
+      hammer:[['轻点','向下砸'],['左右滑动','横扫'],['向上滑动','上挑'],['左右往返','连续攻击']],
+      pan:[['轻点','沉重下砸'],['左右滑动','挥扫'],['向上滑动','上挑'],['左右往返','连续攻击']],
+      bat:[['轻点','短挥'],['左右滑动','横扫'],['向上滑动','上挑'],['按住蓄力后松手','满力挥击']],
+      chair:[['按住举起','瞄准'],['向下·侧方挥动并松手','椅子攻击'],'只举起不会攻击'],
+      tissue:[['轻点脸部','喂棉花糖']]
     },
     care:{
-      hand:[['짧게 톡','토닥토닥'],['누른 채 문지르기','쓰다듬기'],['얼굴을 문지르기','눈물·코피 닦기'],'체력 회복'],
-      hug:[['버튼을 꾹 누르기','등을 감싸 안기'],['손 놓기','풀기'],'체력 회복'],
-      love:[['버튼을 톡','손가락 하트와 사랑한다는 말'],['화면을 톡','한 번 더'],'체력 회복'],
-      thumb:[['버튼을 톡','엄지척과 칭찬 한마디'],['화면을 톡','한 번 더'],'체력 회복'],
-      clap:[['버튼을 누르는 박자대로','박수'],['화면을 톡톡','이어서 박수'],'체력 회복'],
-      five:[['버튼을 톡','손 내밀기'],['캐릭터 손바닥을 톡','하이파이브'],'체력 회복'],
-      bandage:[['다친 곳을 톡톡','약 바르기'],'여러 번 발라야 완전히 낫습니다'],
-      comfort:[['버튼을 톡','위로 한마디'],'체력 회복']
+      hand:[['轻点','拍拍'],['按住揉搓','抚摸'],['揉搓脸部','擦眼泪·鼻血'],'恢复体力'],
+      hug:[['按住按钮','环抱背部'],['松手','松开'],'恢复体力'],
+      love:[['轻点按钮','比心并说爱你'],['轻点画面','再来一次'],'恢复体力'],
+      thumb:[['轻点按钮','竖大拇指并夸奖'],['轻点画面','再来一次'],'恢复体力'],
+      clap:[['跟着节拍按按钮','鼓掌'],['轻点画面','继续鼓掌'],'恢复体力'],
+      five:[['轻点按钮','伸出手'],['轻点小人手掌','击掌'],'恢复体力'],
+      bandage:[['轻点伤口','涂药'],'多涂几次才能完全好'],
+      comfort:[['轻点按钮','安慰一句'],'恢复体力']
     }
   };
+
 
 
   const hitOrder=['hand','rope','brick','hammer','pan','bat','chair','tissue'];
@@ -11983,21 +11613,23 @@ function ngPoseHug(v,dt){
   function renderMode(){
     $('#hitTools').hidden=G.mode!=='hit';$('#careTools').hidden=G.mode!=='care';
     frames[0].frame.hidden=G.mode!=='hit';
-    auxPanel.hidden=!auxMode();itemHelp.hidden=auxMode();
+    auxPanel.hidden=!auxMode();itemHelp.hidden=auxMode()||G.mode==='sleep';
+    if(sleepPanel)sleepPanel.hidden=G.mode!=='sleep';
     for(const b of $$('.mode')){const on=b.dataset.mode===G.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}
     if(auxMode()){
       GameLocale.text(auxPanel.querySelector('.ng-action-icon'), G.mode==='feed'?'🍜':'🚿');
       GameLocale.html(auxPanel.querySelector('p'), G.mode==='feed'
-        ?'<em class="ng-creed-lead">식사는 몸과 마음에 에너지를 채워,</em><strong class="ng-creed-punch">내면의 중심을 다시 세우는 능동적인 충전 의식</strong><em class="ng-creed-tail">입니다.</em>'
-        :'<em class="ng-creed-lead">목욕은 마음의 찌꺼기를 씻어내고,</em><strong class="ng-creed-punch">온전한 나로 돌아가는 정화 의식</strong><em class="ng-creed-tail">입니다.</em>');
+        ?'<em class="ng-creed-lead">先选一种食物，再点小人或画面投喂，</em><strong class="ng-creed-punch">一次只吃这一种，慢慢吃不会清空哦</strong>'
+        :'<em class="ng-creed-lead">按住画面用水冲洗，</em><strong class="ng-creed-punch">把污渍冲干净就好啦</strong>');
       $('#ngCleanProgress').hidden=G.mode!=='wash';
+      if(feedTools)feedTools.hidden=G.mode!=='feed';
     }
     frames.forEach(x=>x.sync());lastMode=G.mode;fit();
   }
   function showItemHelp(){
-    // 먹이기·씻기기는 명언 한 줄만 두고 설명란을 띄우지 않는다.
-    itemHelp.hidden=auxMode();if(auxMode())return;
-    ngSetItemHelp(itemHelp,help[G.mode]?.[G.mode==='hit'?G.tool:(G.hug?'hug':G.care)]||['아이템을 선택해 주세요.'],arguments[0]===true);
+    // 喂食、洗澡只显示一句引导，不展开说明面板。
+    itemHelp.hidden=auxMode()||G.mode==='sleep';if(auxMode()||G.mode==='sleep')return;
+    ngSetItemHelp(itemHelp,help[G.mode]?.[G.mode==='hit'?G.tool:(G.hug?'hug':G.care)]||['请选择一个道具。'],arguments[0]===true);
   }
   const originalHint=setHint;
   setHint=function(){const result=originalHint.apply(this,arguments);showItemHelp();return result;};
@@ -12009,14 +11641,14 @@ function ngPoseHug(v,dt){
   $('[data-care="hug"]').addEventListener('pointerdown',()=>showItemHelp(true));
 
   const settings=$('#settingsModal .sheet');
-  const avoid=document.createElement('label');avoid.id='ngAvoidLabel';
-  GameLocale.html(avoid, '<input type="checkbox" id="ngAvoid" aria-label="나는 회피형이야"><span>회피형</span>');
+  const avoid=document.createElement('label');avoid.id='ngAvoidLabel';avoid.hidden=true;
+  GameLocale.html(avoid, '<input type="checkbox" id="ngAvoid" aria-label="安全依恋模式（已关闭）"><span>安全依恋</span>');
   $('#settingsBtn').after(avoid);
   const storage=document.createElement('p');storage.id='ngStorageInfo';
-  GameLocale.text(storage, '이름·외모·추가 대사는 이 브라우저에만 보관합니다. 서버 저장은 하지 않습니다.');
+  GameLocale.text(storage, '名字、外观和自定义台词只保存在本浏览器中，不会上传到服务器。');
 
   settings.append(storage);
-  PREF.avoid=!!PREF.avoid;
+  PREF.avoid=false;
   $('#ngAvoid').checked=PREF.avoid;
   $('#ngAvoid').addEventListener('change',e=>{PREF.avoid=e.target.checked;store.set('badguy.prefs',PREF);});
 
@@ -12028,7 +11660,7 @@ function ngPoseHug(v,dt){
     return v._marshmallowCredit-before;
   }
   function health(v){return clamp(1-marshmallowFatigue(v)/(window.__SC_FATIGUE_V1?.config.collapseAt||180),0,1);}
-  function dodgeChance(v){return PREF.avoid&&v&&v.state==='stand'?CFG.dodgeHealthy*health(v):0;}
+  function dodgeChance(v){return 0;}
   const previousHit=applyHit;
   applyHit=function(h){
     const v=G.v;
@@ -12170,6 +11802,34 @@ function ngPoseHug(v,dt){
     o=mesh(new THREE.TorusGeometry(.015,.0035,6,12),foodMats.canMetal,g);o.rotation.x=-Math.PI/2;o.position.set(.010,.085,0);
     o=mesh(new THREE.CylinderGeometry(.050,.044,.014,18),foodMats.canMetal,g);o.position.y=-.070;
     templates.push(g);
+    // 米饭
+    g=new THREE.Group();g.name='米饭';
+    mesh(new THREE.CylinderGeometry(.075,.060,.075,18),foodMats.cup,g);
+    ball(g,foodMats.cream,0,.045,0,.066,.030,.066);
+    for(let i=0;i<7;i++){const a=i*2.4,r=.02+(i%3)*.014;ball(g,foodMats.cream,Math.cos(a)*r,.062,Math.sin(a)*r,.010,.006,.010);}
+    templates.push(g);
+    // 面包
+    g=new THREE.Group();g.name='面包';
+    ball(g,foodMats.bun,0,0,0,.085,.052,.060);
+    o=mesh(foodBox,foodMats.dough,g);o.position.y=.012;o.scale.set(.13,.05,.09);o.rotation.y=.3;
+    templates.push(g);
+    // 苹果
+    g=new THREE.Group();g.name='苹果';
+    ball(g,foodMats.red,0,-.012,0,.066,.062,.066);
+    o=mesh(new THREE.CylinderGeometry(.006,.008,.030,8),foodMats.bone,g);o.position.y=.052;o.rotation.z=.2;
+    ball(g,foodMats.lettuce,.020,.060,0,.022,.008,.012);
+    templates.push(g);
+    // 牛奶
+    g=new THREE.Group();g.name='牛奶';
+    mesh(new THREE.BoxGeometry(.075,.125,.060),foodMats.canWhite,g);
+    o=mesh(foodBox,foodMats.cupRed,g);o.position.y=.005;o.scale.set(.078,.045,.063);
+    o=mesh(foodBox,foodMats.canMetal,g);o.position.y=.068;o.scale.set(.078,.012,.063);
+    templates.push(g);
+    // 蔬菜（胡萝卜）
+    g=new THREE.Group();g.name='蔬菜';
+    o=mesh(new THREE.ConeGeometry(.030,.115,12),mat('#e8842c',{roughness:.65}),g);o.rotation.x=Math.PI;o.position.y=-.012;
+    for(let i=0;i<3;i++){const a=i*2.1;ball(g,foodMats.lettuce,Math.cos(a)*.018,.052,Math.sin(a)*.018,.012,.030,.010);}
+    templates.push(g);
     for(const t of templates)t.traverse(o=>{if(o.geometry)o.geometry.userData=Object.assign(o.geometry.userData||{},{shared:true});if(o.material){o.material.userData.shared=true;o.castShadow=true;}});
   }
   makeFoods();
@@ -12248,7 +11908,7 @@ function ngPoseHug(v,dt){
     const v=G.v;if(!v||G.mode!=='feed'||blocked())return false;
     SFX.unlock();muteAux();
     if(foods.length>=CFG.foodMax)removeFood(foods.find(p=>p.phase!=='picked')||foods[0]);
-    const type=nextFood(),item=FOOD_MENU[type],g=templates[type].clone(true),target=aimPoint(x,y);
+    const type=(selectedFoodType!=null?selectedFoodType:nextFood()),item=FOOD_MENU[type],g=templates[type].clone(true),target=aimPoint(x,y);
     if(throwMotion?.p.phase==='windup')releaseFood(throwMotion.p);
     const shot=ngThrowPath(target),from=shot.from,launch=shot.launch;
     g.position.copy(from);scene.add(g);
@@ -12464,6 +12124,7 @@ function ngPoseHug(v,dt){
         if(!it.fed&&bite>=.45){
   it.fed=true;recover(v,CFG.foodRecovery);stats.foodEaten++;window.__SC_RECORD?.add('feed');
   window.__SC_FULLNESS_V1?.feed(v,FOOD_MENU[p.type].name);
+  maybeFeedLine(v,p.type);
   chewBite=FOOD_MENU[p.type].bite||'soft';chewSoundAt=G.time;SFX.chew(clamp(mouth.x,-1,1),1,chewBite);foodSplash(p,mouth,V3(0,.2,1),4);
 }
 
@@ -12567,7 +12228,7 @@ function ngPoseHug(v,dt){
     $('#ngCleanProgress').value=v._ngWashProgress;
     if(before<1&&v._ngWashProgress>=1){
       window.__SC_HYGIENE?.wash(v,1);washFoodStains(v,1);HEAVY_WET.clear(v);v.noseBlood=v.lipBlood=v.wet=0;v.marks=[];v.faceDirty=true;
-      sparkTime=1.65;SFX.twinkle();window.__SC_RECORD?.add('wash');GameLocale.text(auxPanel.querySelector('p'), '반짝! 다 씻었어요.');
+      sparkTime=1.65;SFX.twinkle();window.__SC_RECORD?.add('wash');GameLocale.text(auxPanel.querySelector('p'), '洗得亮晶晶，好干净呀！');popText('洗干净啦，香喷喷的～', v.headMesh.getWorldPosition(V3()), 'pat', 30);
     }
   }
   function updateWaterDrops(dt){
@@ -12603,15 +12264,17 @@ function ngPoseHug(v,dt){
     sparks.count=CFG.sparkCount;sparks.instanceMatrix.needsUpdate=true;
   }
   function cancelAux(){
+    try{wakeSleep(true);}catch(_){}
     restorePose();stopWater();eating=null;foodRecoil=null;throwMotion=null;foodRig.visible=false;
     for(const p of [...foods])removeFood(p);
     if(G.v)restoreCareActorHands(G.v);
   }
   // Capture on window, before the old canvas gesture recognizers. Aux modes never leak into hit/care.
   window.addEventListener('pointerdown',e=>{
-    if(e.target!==canvas||!auxMode()||G.editing||e.button>0||e.isPrimary===false)return;   // 편집 중에는 미리보기 회전 드래그에 양보
+    if(e.target!==canvas||!(auxMode()||G.mode==='sleep')||G.editing||e.button>0||e.isPrimary===false)return;
     e.preventDefault();e.stopImmediatePropagation();if(blocked())return;
     cancelPointer();endHug();stopSocial();clearAttacks();clearDialogue();SFX.unlock();
+    if(G.mode==='sleep'){toggleSleep();return;}
     if(G.mode==='feed'){throwFood(e.clientX,e.clientY);return;}
     auxPointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     SFX.waterStart?.();
@@ -12675,6 +12338,7 @@ function ngPoseHug(v,dt){
       }
     }
     if(auxMode()){muteAux();updateFood(dt);wash(dt);}
+    updateSleep(dt);
     updateFoodRecoil(dt);updateFoodStains();updateFoodCrumbs(dt);updateWaterDrops(dt);
     if(dodge){
       if(dodge.v!==v||v.state!=='stand'||G.mode!=='hit')dodge=null;
@@ -12684,6 +12348,138 @@ function ngPoseHug(v,dt){
     }
     updateSparkles(dt);v.root.updateMatrixWorld(true);protectPlayerArms();return result;
   };
+  /* ===== 新增：喂食分选项 / 洗澡 / 睡觉（温柔版） ===== */
+  // 喂食食物菜单：点选某一种食物后只喂这一种；“随机”恢复原随机袋。
+  const feedTools = document.createElement('div');
+  feedTools.id = 'ngFeedTools';
+  feedTools.hidden = true;
+  const FOOD_EMOJI = ['🍔','🍕','🍗','🍜','🍟','🍩','🍦','🥤','🍚','🍞','🍎','🥛','🥕'];
+  let selectedFoodType = null;
+  let feedLineAt = -10;
+  function syncFoodMenu() {
+    feedTools.querySelectorAll('[data-food]').forEach(b => {
+      const on = b.dataset.food !== 'random' && Number(b.dataset.food) === selectedFoodType;
+      b.classList.toggle('on', on);
+    });
+  }
+  FOOD_MENU.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'tool'; b.type = 'button'; b.dataset.food = String(i);
+    b.innerHTML = '<span class="ng-food-icon" aria-hidden="true">' + (FOOD_EMOJI[i] || '🍽️') + '</span><span>' + item.name + '</span>';
+    b.addEventListener('click', ev => {
+      ev.stopPropagation(); SFX.unlock();
+      selectedFoodType = (selectedFoodType === i ? null : i);
+      syncFoodMenu();
+    });
+    feedTools.appendChild(b);
+  });
+  const feedRandom = document.createElement('button');
+  feedRandom.className = 'tool'; feedRandom.type = 'button'; feedRandom.dataset.food = 'random';
+  feedRandom.innerHTML = '<span class="ng-food-icon" aria-hidden="true">🎲</span><span>随机</span>';
+  feedRandom.addEventListener('click', ev => { ev.stopPropagation(); SFX.unlock(); selectedFoodType = null; syncFoodMenu(); });
+  feedTools.appendChild(feedRandom);
+  auxPanel.appendChild(feedTools);
+  syncFoodMenu();
+  function maybeFeedLine(v, type) {
+    if (G.time - feedLineAt < 1.1) return;
+    feedLineAt = G.time;
+    const name = (FOOD_MENU[type] && FOOD_MENU[type].name) || '食物';
+    let full = 0;
+    try { full = Number(window.__SC_FULLNESS_V1?.inspect?.(v)?.fullness) || 0; } catch (_) {}
+    const over = full >= 80;
+    const pool = over ? [
+      '肚子鼓鼓的，有点撑啦，先歇一会儿～',
+      '吃得好满足，不过已经有点饱啦，谢谢你！',
+      '唔，再吃就要撑到啦，我们慢慢吃～'
+    ] : [
+      '这口' + name + '好好吃～',
+      '谢谢投喂，' + name + '真香！',
+      '嘴巴鼓鼓的，好满足～',
+      '嗯～' + name + '真好吃，谢谢你！',
+      '慢慢吃，不着急，有你陪着真好。'
+    ];
+    try { popText(pick(pool), v.headMesh.getWorldPosition(V3()), 'pat', 30); } catch (_) {}
+  }
+
+  // 睡觉面板与状态。
+  const sleepPanel = document.createElement('div');
+  sleepPanel.id = 'ngSleepPanel'; sleepPanel.hidden = true;
+  sleepPanel.innerHTML = '<span class="ng-action-icon" aria-hidden="true">😴</span><p>小人正在休息，闭上眼睛睡一觉～</p><button id="ngSleepToggle" type="button" class="tool">让小人睡觉</button>';
+  $('.panel').appendChild(sleepPanel);
+  const sleepToggle = $('#ngSleepToggle');
+  let sleep = null;
+  function sleepSay(text) {
+    try {
+      const ok = say(text, 3.2, '');
+      if (ok && G.v) G.v.mouth.talk = clamp(String(text).length * .07, .3, 2.2);
+    } catch (_) {}
+  }
+  function enterSleep() {
+    const v = G.v;
+    if (!v || G.mode !== 'sleep' || sleep) return;
+    if (v.state !== 'stand') { try { say('等小人站稳了再睡觉哦～', 1.8, ''); } catch (_) {} return; }
+    cancelAux(); clearDialogue(); muteAux();
+    sleep = { v, t: 0, zzz: 0 };
+    sleepPanel.querySelector('p').textContent = '晚安，谢谢你爱我，我先睡一会儿啦～';
+    sleepToggle.textContent = '叫醒小人';
+    sleepSay('晚安，谢谢你爱我，我先睡一会儿啦～');
+    SFX.unlock();
+  }
+  function wakeSleep(silent) {
+    if (!sleep) return;
+    const v = sleep.v; sleep = null;
+    try { restorePose(); } catch (_) {}
+    if (v) {
+      try { window.__SC_LEGS?.squat(v, 0); } catch (_) {}
+      try { for (const e of v.eyes) { e.lidU.rotation.x = lerp(1.62, -1.25, 1); e.lidL.rotation.x = lerp(-1.62, 1.4, 1); } } catch (_) {}
+      try { v._mutterLeft = 4; } catch (_) {}
+    }
+    if (!silent && v) sleepSay('睡醒啦，睡得好香呀，谢谢你爱我～');
+    sleepPanel.querySelector('p').textContent = '小人休息好了，元气满满！';
+    sleepToggle.textContent = '让小人睡觉';
+  }
+  function toggleSleep() { if (sleep) wakeSleep(false); else enterSleep(); }
+  sleepToggle.addEventListener('click', ev => { ev.stopPropagation(); SFX.unlock(); toggleSleep(); });
+  const zzzLayer = document.createElement('div');
+  zzzLayer.id = 'ngZzzLayer';
+  zzzLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden';
+  document.body.appendChild(zzzLayer);
+  const zstyle = document.createElement('style');
+  zstyle.textContent = '@keyframes ngZzz{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.95}100%{transform:translate(28px,-48px) scale(1.25);opacity:0}}#ngSleepPanel{display:flex;flex-direction:column;gap:8px;align-items:center;padding:10px 14px;margin:6px 0;border-radius:16px;background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(31,42,92,.14)}#ngSleepPanel[hidden]{display:none!important}#ngSleepPanel .ng-action-icon{font-size:30px}#ngSleepPanel p{margin:0;font-size:13px;color:#33406b;text-align:center;line-height:1.5}#ngSleepToggle{min-width:120px}';
+  document.head.appendChild(zstyle);
+  function spawnZzz(v) {
+    try {
+      const p = v.headMesh.getWorldPosition(V3()).project(camera);
+      const x = (p.x * .5 + .5) * innerWidth, y = (-p.y * .5 + .5) * innerHeight;
+      const s = document.createElement('span');
+      s.textContent = 'Z';
+      s.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;color:#7c8cff;font:700 22px system-ui,sans-serif;opacity:.9;animation:ngZzz 1.6s ease-out forwards';
+      zzzLayer.appendChild(s);
+      setTimeout(() => s.remove(), 1700);
+    } catch (_) {}
+  }
+  function updateSleep(dt) {
+    if (G.mode !== 'sleep') { if (sleep) wakeSleep(true); return; }
+    if (!sleep) return;
+    const v = sleep.v;
+    if (v !== G.v) { wakeSleep(true); return; }
+    sleep.t += dt;
+    v._mutterLeft = 60;
+    try { rememberPose(v); } catch (_) {}
+    try {
+      window.__SC_LEGS?.squat(v, .55, 1);
+      v.body.rotation.x = lerp(v.body.rotation.x, -0.08, 0.12);
+      v.torso.rotation.x = lerp(v.torso.rotation.x, 0.08, 0.12);
+      v.headPivot.rotation.x = lerp(v.headPivot.rotation.x, -0.16, 0.12);
+      v.headPivot.rotation.z = 0.05 * Math.sin(G.time * 1.4);
+      for (const e of v.eyes) { const open = .02; e.lidU.rotation.x = lerp(1.62, -1.25, open); e.lidL.rotation.x = lerp(-1.62, 1.4, open * .6 + .4); }
+    } catch (_) {}
+    sleep.zzz -= dt;
+    if (sleep.zzz <= 0) { sleep.zzz = .9; spawnZzz(v); }
+    if (sleep.t > 45) wakeSleep(false);
+  }
+
+
   renderMode();showItemHelp();
   window.__NG2={version:'NG4_20260919',config:CFG,beginIntro,beginTitle,afterAppearance,recover,dodgeChance,throwFood,cancelAux,
     inspect:()=>({mode:G.mode,intro:introStage,foods:foods.length,foodPhases:foods.map(p=>p.phase),eating:!!eating,
@@ -13222,8 +13018,9 @@ body.ng-intro #recordBtn,body.look-editing #recordBtn{visibility:hidden}
     gagSeconds: .90, vomitSeconds: 1.45, recoverSeconds: .75
   });
   const FOOD_GAIN = Object.freeze({
-    햄버거: 9, 피자: 7, 치킨: 8, 컵라면: 8,
-    감자칩: 3, 도넛: 5, 아이스크림: 5, 콜라: 4
+    '汉堡': 9, '披萨': 7, '炸鸡': 8, '拉面': 8,
+    '薯片': 3, '甜甜圈': 5, '冰淇淋': 5, '可乐': 4,
+    '米饭': 6, '面包': 5, '苹果': 4, '牛奶': 5, '蔬菜': 4
   });
   const states = new WeakMap();
   const ownedDrops = new Set();
@@ -13897,7 +13694,7 @@ paintSplat(p.x, clamp(p.z, -1.55, 1.55), .16, '#4e861b', .92);
       if (rig.userData.otherHand) rig.userData.otherHand.visible = false;
     }
     setHint();
-    GameLocale.html($('#hint'), '자동 손보기 중 · <b>나 손보기</b>를 누르면 멈춤');
+    GameLocale.html($('#hint'), '自动照料中 · 再点一次照料按钮即可暂停');
     try {
       button.scrollIntoView({
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
