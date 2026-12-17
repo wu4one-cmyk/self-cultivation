@@ -511,7 +511,7 @@ body.look-editing #mlHeading,body.look-editing #mlHint,body.ng-intro #mlHeading,
 
 <header class="top">
   <div class="top-buttons">
-    <button class="pill appearance" id="appearanceBtn" aria-label="나를 떠올리기" title="나를 떠올리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10C3 21 9 23 12 23s9-2 8-13Q11 12 8 6Z"/><path d="M5 9C4 2 18 0 19 8M8 14h1m6 0h1m-7 4q3 2 6-1M21 1v4m-2-2h4"/></svg><span class="label">외모</span></button>
+    <button class="pill appearance" id="appearanceBtn" aria-label="换装衣柜" title="换装衣柜"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10C3 21 9 23 12 23s9-2 8-13Q11 12 8 6Z"/><path d="M5 9C4 2 18 0 19 8M8 14h1m6 0h1m-7 4q3 2 6-1M21 1v4m-2-2h4"/></svg><span class="label">衣柜</span></button>
     <button class="pill" id="settingsBtn" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6" fill="#fffdf4"/><circle cx="15" cy="17" r="2.6" fill="#fffdf4"/></svg></button>
   </div>
 </header>
@@ -11528,7 +11528,7 @@ function ngPoseHug(v,dt){
 
   /* Keep the eight-item grid intact; feeding and washing are mode buttons. */
   const modes=$('.modes');
-  for(const [mode,label] of [['feed','一起吃'],['wash','擦擦身子'],['sleep','哄他睡']]){
+  for(const [mode,label] of [['feed','一起吃'],['wash','擦擦身子'],['sleep','哄他睡'],['sport','运动'],['pet','宠物'],['decor','布置']]){
     const b=document.createElement('button');b.className='mode';b.dataset.mode=mode;
     GameLocale.text(b, label);b.setAttribute('aria-pressed','false');modes.append(b);
     b.addEventListener('click',()=>{
@@ -11537,6 +11537,10 @@ function ngPoseHug(v,dt){
       G.mode=mode;clearDialogue();renderMode();setHint();
     });
   }
+  const dressBtn=document.createElement('button');dressBtn.className='mode';dressBtn.id='ngDressBtn';dressBtn.type='button';
+  dressBtn.textContent='换装';dressBtn.setAttribute('aria-pressed','false');
+  dressBtn.addEventListener('click',ev=>{ev.stopPropagation();SFX.unlock();try{$('#appearanceBtn').click();}catch(_){}});
+  modes.append(dressBtn);
   const itemHelp=document.createElement('div');itemHelp.id='ngItemHelp';itemHelp.setAttribute('role','status');
   itemHelp.setAttribute('aria-live','polite');modes.after(itemHelp);
   const auxPanel=document.createElement('div');auxPanel.id='ngAuxPanel';auxPanel.hidden=true;
@@ -11627,14 +11631,14 @@ function ngPoseHug(v,dt){
   function renderMode(){
     $('#hitTools').hidden=G.mode!=='hit';$('#careTools').hidden=G.mode!=='care';
     frames[0].frame.hidden=G.mode!=='hit';
-    auxPanel.hidden=!auxMode();itemHelp.hidden=auxMode()||G.mode==='sleep';
+    auxPanel.hidden=!auxMode();itemHelp.hidden=auxMode()||G.mode==='sleep'||G.mode==='sport'||G.mode==='pet'||G.mode==='decor';
     if(sleepPanel)sleepPanel.hidden=G.mode!=='sleep';
     for(const b of $$('.mode')){const on=b.dataset.mode===G.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}
     if(auxMode()){
-      GameLocale.text(auxPanel.querySelector('.ng-action-icon'), G.mode==='feed'?'🍜':'🚿');
+      GameLocale.text(auxPanel.querySelector('.ng-action-icon'), G.mode==='feed'?'🍜':'🧽');
       GameLocale.html(auxPanel.querySelector('p'), G.mode==='feed'
         ?'<em class="ng-creed-lead">先选一种食物，再点小人或「喂给小人」，</em><strong class="ng-creed-punch">一口给你、一口给他，一次只吃这一种</strong>'
-        :'<em class="ng-creed-lead">按住画面用水冲洗，</em><strong class="ng-creed-punch">把污渍冲干净就好啦</strong>');
+        :'<em class="ng-creed-lead">按住画面用毛巾轻轻擦拭，</em><strong class="ng-creed-punch">毛巾跟着手走，把污渍擦干净就好啦</strong>');
       $('#ngCleanProgress').hidden=G.mode!=='wash';
       if(feedTools)feedTools.hidden=G.mode!=='feed';
     }
@@ -11642,7 +11646,7 @@ function ngPoseHug(v,dt){
   }
   function showItemHelp(){
     // 喂食、洗澡只显示一句引导，不展开说明面板。
-    itemHelp.hidden=auxMode()||G.mode==='sleep';if(auxMode()||G.mode==='sleep')return;
+    itemHelp.hidden=auxMode()||G.mode==='sleep'||G.mode==='sport'||G.mode==='pet'||G.mode==='decor';if(auxMode()||G.mode==='sleep'||G.mode==='sport'||G.mode==='pet'||G.mode==='decor')return;
     ngSetItemHelp(itemHelp,help[G.mode]?.[G.mode==='hit'?G.tool:(G.hug?'hug':G.care)]||['请选择一个道具。'],arguments[0]===true);
   }
   const originalHint=setHint;
@@ -12186,7 +12190,7 @@ function ngPoseHug(v,dt){
   const waterDrops=[],JET_COUNT=64,DROP_MAX=CFG.waterCount-JET_COUNT;
   let waterJet=null,waterAcc=0,washPressure=0;
   function clearWaterDrops(){waterDrops.length=0;water.count=0;waterAcc=0;waterJet=null;}
-  function stopWater(){auxPointer=null;nozzle.visible=stream.visible=streamCore.visible=false;waterJet=null;washPressure=0;SFX.waterStop?.();}
+  function stopWater(){auxPointer=null;nozzle.visible=stream.visible=streamCore.visible=false;waterJet=null;washPressure=0;try{if(towel)towel.visible=false;}catch(_){}SFX.waterStop?.();}
   function emitWater(point,normal){
     if(waterDrops.length>=DROP_MAX)waterDrops.shift();
     const tangent=V3().crossVectors(Math.abs(normal.y)>.9?V3(1,0,0):V3(0,1,0),normal).normalize();
@@ -12194,58 +12198,47 @@ function ngPoseHug(v,dt){
     const vel=normal.clone().multiplyScalar(rnd(.55,1.55)).addScaledVector(tangent,Math.cos(angle)*radial).addScaledVector(bitangent,Math.sin(angle)*radial);vel.y+=rnd(.25,1.25);
     waterDrops.push({p:point.clone().addScaledVector(normal,.028),v:vel,t:0,life:rnd(.48,.95),r:rnd(.013,.029),bounced:false});stats.waterEmitted++;
   }
-  function wash(dt){
-    if(!auxPointer||G.mode!=='wash'||blocked()){stopWater();return;}
-    const v=G.v;if(!v)return;muteAux();
-    waterRay.setFromCamera({x:auxPointer.x/innerWidth*2-1,y:1-auxPointer.y/innerHeight*2},camera);
+  let towel = null;
+  function ensureTowel() {
+    if (towel) return towel;
+    towel = new THREE.Group();
+    const cloth = mat('#ffd9e6', { roughness: .95 }), cloth2 = mat('#ffb9d0', { roughness: .95 });
+    mesh(new THREE.BoxGeometry(.17, .035, .13), cloth, towel);
+    const top = mesh(new THREE.BoxGeometry(.15, .02, .11), cloth2, towel); top.position.y = .028;
+    towel.visible = false; scene.add(towel); return towel;
+  }
+  function wash(dt) {
+    if (!auxPointer || G.mode !== 'wash' || blocked()) { stopWater(); return; }
+    const v = G.v; if (!v) return; muteAux();
+    waterRay.setFromCamera({ x: auxPointer.x / innerWidth * 2 - 1, y: 1 - auxPointer.y / innerHeight * 2 }, camera);
     v.root.updateMatrixWorld(true);
-    const hit=waterRay.intersectObjects(v.parts.filter(o=>attached(o)&&isAttached(o,v.root)),false)[0];
-    const end=hit?hit.point.clone():aimPoint(auxPointer.x,auxPointer.y);
-    nozzle.visible=true;
-    const nozzleY=Math.max(innerHeight*.48,$('.dock').getBoundingClientRect().top-57);
-    nozzleRay.setFromCamera({x:.62,y:1-nozzleY/innerHeight*2},camera);
-    nozzle.position.copy(nozzleRay.ray.at(Math.min(G.camDist*.45,1.9),V3()));
-    // Nozzle points along local -Z. Place the stream at its actual outlet.
-    nozzle.lookAt(nozzle.position.clone().multiplyScalar(2).sub(end));nozzle.updateMatrixWorld(true);
-    const start=nozzle.localToWorld(V3(0,0,-.19)),vector=end.clone().sub(start),length=vector.length(),direction=vector.clone().normalize();
-    const pulse=1+Math.sin(G.time*27)*.035;
-    stream.visible=streamCore.visible=length>.01;stream.position.copy(start).lerp(end,.5);stream.quaternion.setFromUnitVectors(V3(0,1,0),direction);stream.scale.set(pulse,length,pulse);
-    streamCore.position.copy(stream.position);streamCore.quaternion.copy(stream.quaternion);streamCore.scale.set(1,length,1);
-    waterJet={start,end,vector};
-    const normal=hit?.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V3(0,1,0);
-    if(hit||Math.abs(end.y)<.12){waterAcc+=dt*190;while(waterAcc>=1){waterAcc--;emitWater(end,normal);}}
-    washPressure=damp(washPressure,hit?1:0,14,dt);
-    if(!hit)return;
-    G.lastAct=G.time;rememberPose(v);
-    if(v.state==='stand'){
-      const beat=.80+.20*Math.sin(G.time*18),w=washPressure*beat,headHit=['head','nose'].includes(hit.object.userData.part),side=Math.sign(hit.point.x-v.root.position.x)||1;
-      // Braced knees + torso recoil, not vibration of the entire camera.
-      v.root.position.z-=.11*w;v.body.rotation.x-=.18*w;v.torso.rotation.z-=side*.12*w;
-      v.headPivot.rotation.x-=(headHit?.30:.17)*w;v.headPivot.rotation.y+=side*.28*w;
-      window.__SC_LEGS?.squat(v,.20*w);poseSnapshot.squatted=true;
-      v.root.updateMatrixWorld(true);
-      for(let i=0;i<2;i++){
-        const gd=dirN(i?.62:-.62,-.18,.76);   // 얼굴 표면에서 재야 얼굴 크기가 바뀌어도 손이 안 묻힌다
-        const target=(headHit||i===0)?v.headMesh.localToWorld(v.surfacePoint(gd).addScaledVector(gd,.115)):
-          v.torso.localToWorld(V3(i?.12:-.12,.29,.28));
-        actorHandTo(v,i,target,.96);
-      }
-      v.mouth.talk=0;v.mouth.open=.37+.10*w;v.mouth.smile=-.7;v.mouth.wide=.8;v.mouth.shape='grit';v.paintMouth();
-      for(const e of v.eyes){const open=.025;e.lidU.rotation.x=lerp(1.62,-1.25,open);e.lidL.rotation.x=lerp(-1.62,1.4,open*.6+.4);e.brow.userData.inner.rotation.z=Math.PI/2-e.s*(v.look.browTilt-.45);}
-    }
-    const amount=dt/CFG.washSeconds;
-    window.__SC_HYGIENE?.wash(v,amount);washFoodStains(v,amount);
-    v.noseBlood=Math.max(0,(v.noseBlood||0)-amount);v.lipBlood=Math.max(0,(v.lipBlood||0)-amount);
-    v.tear=Math.max(0,(v.tear||0)-amount*2);v.wet=Math.max(0,(v.wet||0)-amount);v.tearClear=3;
-    for(const m of v.marks||[])m.a=Math.max(0,(m.a||0)-amount);
-    v.marks=(v.marks||[]).filter(m=>m.a>.001);v.faceDirty=true;
-    const before=v._ngWashProgress||0;v._ngWashProgress=clamp(before+amount,0,1);
-    $('#ngCleanProgress').value=v._ngWashProgress;
-    if(before<1&&v._ngWashProgress>=1){
-      window.__SC_HYGIENE?.wash(v,1);washFoodStains(v,1);HEAVY_WET.clear(v);v.noseBlood=v.lipBlood=v.wet=0;v.marks=[];v.faceDirty=true;
-      sparkTime=1.65;SFX.twinkle();window.__SC_RECORD?.add('wash');GameLocale.text(auxPanel.querySelector('p'), '洗得亮晶晶，好干净呀！');popText('洗干净啦，香喷喷的～', v.headMesh.getWorldPosition(V3()), 'pat', 30);
+    const hit = waterRay.intersectObjects(v.parts.filter(o => attached(o) && isAttached(o, v.root)), false)[0];
+    const tw = ensureTowel();
+    if (!hit) { tw.visible = false; return; }
+    tw.visible = true;
+    const normal = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : V3(0, 1, 0);
+    tw.position.copy(hit.point).addScaledVector(normal, .025);
+    tw.quaternion.setFromUnitVectors(V3(0, 1, 0), normal);
+    const tangent = V3().crossVectors(Math.abs(normal.y) > .9 ? V3(1, 0, 0) : V3(0, 1, 0), normal).normalize();
+    tw.position.addScaledVector(tangent, Math.sin(G.time * 20) * .018);
+    G.lastAct = G.time; rememberPose(v);
+    const amount = dt / CFG.washSeconds;
+    window.__SC_HYGIENE?.wash(v, amount); washFoodStains(v, amount);
+    v.noseBlood = Math.max(0, (v.noseBlood || 0) - amount); v.lipBlood = Math.max(0, (v.lipBlood || 0) - amount);
+    v.tear = Math.max(0, (v.tear || 0) - amount * 2); v.wet = Math.max(0, (v.wet || 0) - amount); v.tearClear = 3;
+    for (const m of v.marks || []) m.a = Math.max(0, (m.a || 0) - amount);
+    v.marks = (v.marks || []).filter(m => m.a > .001); v.faceDirty = true;
+    const before = v._ngWashProgress || 0; v._ngWashProgress = clamp(before + amount, 0, 1);
+    $('#ngCleanProgress').value = v._ngWashProgress;
+    if (before < 1 && v._ngWashProgress >= 1) {
+      window.__SC_HYGIENE?.wash(v, 1); washFoodStains(v, 1); HEAVY_WET.clear(v); v.noseBlood = v.lipBlood = v.wet = 0; v.marks = []; v.faceDirty = true;
+      sparkTime = 1.65; SFX.twinkle(); window.__SC_RECORD?.add('wash');
+      GameLocale.text(auxPanel.querySelector('p'), '亮晶晶！洗好啦');
+      popText('亮晶晶！洗好啦，香喷喷的～', v.headMesh.getWorldPosition(V3()), 'pat', 30);
+      try { scHappyShy(v); } catch (_) {}
     }
   }
+
   function updateWaterDrops(dt){
     let at=0;
     if(waterJet){
@@ -12293,7 +12286,7 @@ function ngPoseHug(v,dt){
     if(G.mode==='sleep'){toggleSleep();return;}
     if(G.mode==='feed'){directFeed(G.v);return;}
     auxPointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch(_){}
-    SFX.waterStart?.();
+    try{SFX.pop&&SFX.pop(0);}catch(_){}
   },{capture:true,passive:false});
   window.addEventListener('pointermove',e=>{
     if(!auxPointer||auxPointer.id!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();auxPointer.x=e.clientX;auxPointer.y=e.clientY;
@@ -12538,6 +12531,9 @@ function ngPoseHug(v,dt){
   const BED_POS = V3(-0.42, 0, -0.78);
   const BED_YAW = Math.PI / 2;
   const BED_SEAT = V3(-0.42, 0, -0.20);
+  // 真平躺：root 原点在床脚侧，身体沿 -X 躺向枕头，脸朝 +Y；BED_LIE_Q 把局部 +Y(头) 映到世界 -X、局部 +Z(脸) 映到世界 +Y
+  const BED_LIE = { x: 0.42, y: 0.58, z: -0.78 };
+  const BED_LIE_Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(0, 0, -1), V3(-1, 0, 0), V3(0, 1, 0)));
   let scBed = null;
   function ensureBed() {
     if (scBed) return scBed;
@@ -12552,8 +12548,8 @@ function ngPoseHug(v,dt){
     add(new THREE.BoxGeometry(1.34, .18, 1.86), mattress, 0, .52, 0);
     add(new THREE.BoxGeometry(1.46, .72, .12), woodD, 0, .66, -1.02);
     add(new THREE.BoxGeometry(.66, .16, .42), pillow, 0, .66, -.72);
-    add(new THREE.BoxGeometry(1.36, .10, 1.18), blanket, 0, .63, .28);
-    add(new THREE.BoxGeometry(1.36, .08, .18), blanketCuff, 0, .68, -.28);
+    add(new THREE.BoxGeometry(1.36, .10, 1.52), blanket, 0, .63, .34);
+    add(new THREE.BoxGeometry(1.36, .08, .20), blanketCuff, 0, .68, -.30);
     const sealBody = add(new THREE.SphereGeometry(.16, 18, 14), seal, -.34, .78, -.70); sealBody.scale.set(1.15, .9, 1);
     add(new THREE.SphereGeometry(.11, 16, 12), seal, -.34, .93, -.78);
     add(new THREE.SphereGeometry(.05, 10, 8), seal, -.47, .76, -.66).scale.set(1.4, .7, 1);
@@ -12582,7 +12578,7 @@ function ngPoseHug(v,dt){
     if (v.state !== 'stand') { try { say('等小人站稳了再睡觉哦～', 1.8, ''); } catch (_) {} return; }
     cancelAux(); clearDialogue(); muteAux();
     ensureBed();
-    sleep = { v, t: 0, zzz: 0, bed: true, homePos: v.root.position.clone(), homeQ: v.root.quaternion.clone() };
+    sleep = { v, t: 0, zzz: 0, bed: true, lie: true, homePos: v.root.position.clone(), homeQ: v.root.quaternion.clone() };
     sleepPanel.querySelector('p').textContent = '我们就这样休息一会儿吧，晚安，谢谢你爱我～';
     sleepToggle.textContent = '叫醒小人';
     sleepSay('我们就这样休息一会儿吧，晚安，谢谢你爱我～');
@@ -12631,15 +12627,31 @@ function ngPoseHug(v,dt){
     v._mutterLeft = 60;
     try { rememberPose(v); } catch (_) {}
     try {
-      const bed = !!sleep.bed;
-      window.__SC_LEGS?.squat(v, bed ? .82 : .55, 1);
-      v.body.rotation.x = lerp(v.body.rotation.x, bed ? -0.30 : -0.08, 0.12);
-      v.torso.rotation.x = lerp(v.torso.rotation.x, bed ? 0.16 : 0.08, 0.12);
-      v.headPivot.rotation.x = lerp(v.headPivot.rotation.x, bed ? -0.22 : -0.16, 0.12);
-      v.headPivot.rotation.z = 0.05 * Math.sin(G.time * 1.4);
-      if (bed) {
-        v.root.position.x = lerp(v.root.position.x, BED_SEAT.x, 1 - Math.exp(-2.6 * dt));
-        v.root.position.z = lerp(v.root.position.z, BED_SEAT.z, 1 - Math.exp(-2.6 * dt));
+      if (sleep.lie) {
+        // 真平躺：基于 enterSleep 记录的 home 位姿做绝对时间混合（每帧终态确定，
+        // 不受 step 顶部 restorePose 复位影响）；root 整体水平，头朝枕头(-X)、脸朝上(+Y)，躯干与腿一起贴床
+        window.__SC_LEGS?.squat(v, 0, 1);
+        const k = clamp(sleep.t / 0.7, 0, 1);
+        const e = k * k * (3 - 2 * k);
+        const hq = sleep.homeQ, hp = sleep.homePos;
+        v.root.quaternion.copy(hq).slerp(BED_LIE_Q, e);
+        v.root.position.x = hp.x + (BED_LIE.x - hp.x) * e;
+        v.root.position.z = hp.z + (BED_LIE.z - hp.z) * e;
+        v.root.position.y = hp.y + (BED_LIE.y - hp.y) * e + Math.sin(G.time * 1.7) * 0.006 * e;
+        v.body.rotation.x = lerp(v.body.rotation.x, 0, .2); v.body.rotation.z = lerp(v.body.rotation.z, 0, .2);
+        v.torso.rotation.x = lerp(v.torso.rotation.x, 0, .2); v.torso.rotation.z = lerp(v.torso.rotation.z, 0, .2);
+        v.headPivot.rotation.x = lerp(v.headPivot.rotation.x, 0, .2); v.headPivot.rotation.z = lerp(v.headPivot.rotation.z, 0, .2);
+      } else {
+        const bed = !!sleep.bed;
+        window.__SC_LEGS?.squat(v, bed ? .82 : .55, 1);
+        v.body.rotation.x = lerp(v.body.rotation.x, bed ? -0.30 : -0.08, 0.12);
+        v.torso.rotation.x = lerp(v.torso.rotation.x, bed ? 0.16 : 0.08, 0.12);
+        v.headPivot.rotation.x = lerp(v.headPivot.rotation.x, bed ? -0.22 : -0.16, 0.12);
+        v.headPivot.rotation.z = 0.05 * Math.sin(G.time * 1.4);
+        if (bed) {
+          v.root.position.x = lerp(v.root.position.x, BED_SEAT.x, 1 - Math.exp(-2.6 * dt));
+          v.root.position.z = lerp(v.root.position.z, BED_SEAT.z, 1 - Math.exp(-2.6 * dt));
+        }
       }
       for (const e of v.eyes) { const open = .02; e.lidU.rotation.x = lerp(1.62, -1.25, open); e.lidL.rotation.x = lerp(-1.62, 1.4, open * .6 + .4); }
     } catch (_) {}
@@ -15709,7 +15721,7 @@ function auFluids(dt) {
 /* ===== 화면 요소 (시험판에 원래 있던 것 그대로: 왁스 색 4개 · 왁스 입히기 · 손 표시 · 소리) ===== */
 const modesEl = $('.modes');
 const modeBtn = document.createElement('button');
-modeBtn.className = 'mode'; modeBtn.dataset.mode = 'malangi'; modeBtn.setAttribute('aria-pressed', 'false'); GameLocale.text(modeBtn, '나 말랑이'); modesEl.append(modeBtn);
+modeBtn.className = 'mode'; modeBtn.dataset.mode = 'malangi'; modeBtn.setAttribute('aria-pressed', 'false'); modeBtn.style.display = 'none'; /* 第五轮：移除 malangi 入口，不挂载到模式栏 */
 // Keep the original two-line Korean buttons and translate each mode as a whole.
 const modeLabels = Array.from(modesEl.children, button => [button, GameLocale.source(button)]);
 function updateModeLabels() {
@@ -15726,9 +15738,9 @@ GameLocale.html(toolsEl, '<div class="ml-colors" role="group" aria-label="왁스
   WAX_COLORS.map((h, i) => `<button class="ml-color" style="--wax:${h}" data-wax="${i}" aria-label="${WAX_NAMES[i]} 왁스" aria-pressed="${i === 0}"></button>`).join('') +
   '</div><div class="ml-right"><button class="ml-small" id="mlDip">왁스 입히기</button><button class="ml-small" id="mlHands" aria-pressed="true">손 표시</button>' +
   '<button class="ml-small" id="mlVolume" aria-label="소리 켜짐" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="ml-wave" d="M17 8.5q3 3.5 0 7M19.8 5.5q5.4 6.5 0 13"/></svg></button></div>');
-$('.panel').append(toolsEl);
-const headingEl = document.createElement('div'); headingEl.id = 'mlHeading'; GameLocale.html(headingEl, '<strong>나 말랑이</strong>'); document.body.append(headingEl);
-const hintEl = document.createElement('div'); hintEl.id = 'mlHint'; GameLocale.text(hintEl, '꾹 누르고 · 끌어보고 · 놓아봐'); document.body.append(hintEl);
+/* 第五轮：malangi 工具条不再挂载到界面 */
+const headingEl = document.createElement('div'); headingEl.id = 'mlHeading'; /* 第五轮：标题不挂载 */
+const hintEl = document.createElement('div'); hintEl.id = 'mlHint'; /* 第五轮：提示不挂载 */
 const dipBtn = $('#mlDip'), volBtn = $('#mlVolume'), handsBtn = $('#mlHands');
 const appearanceBtn = $('#appearanceBtn'), appearanceHome = { parent: appearanceBtn.parentNode, next: appearanceBtn.nextSibling };
 function placeAppearanceButton(top) {     // 말랑이에서는 설정 버튼 옆으로 꺼내 놓고, 다른 모드에서는 본편처럼 설정 창 안에 둔다
@@ -16099,6 +16111,7 @@ function frame(dt) {
 
 /* ===== 모드 드나들기 ===== */
 function activate() {
+  return; /* 第五轮：禁用 malangi 激活路径（原 malangi 入口已移除） */
   if (!G.v) return;
   window.__SC_AUTO_MODE_V1?.stop?.('malangi'); cancelPointer(); endHug(); stopSocial(); clearAttacks(); window.__NG2?.cancelAux?.(); CareVoice.stop();
   G.mode = 'malangi'; G.ngIntro = false; document.body.classList.remove('ng-intro'); $('#ngIntro').hidden = true;
@@ -16172,6 +16185,430 @@ if (document.fonts && document.fonts.ready) {
   const go = () => { if (done) return; done = true; boot(); };
   document.fonts.ready.then(go); setTimeout(go, 1500);
 } else boot();
+
+/* ===== 第五+六轮自包含追加：跳绳运动 / 宠物 / 房间装饰 / 衣柜配饰 =====
+   仅依赖 gameSource 顶层全局：THREE, scene, camera, G, V3, mat, mesh, $, SFX,
+   GameLocale, localStorage, canvas, say, APPEAR, persistAppearance, Villain。
+   不修改既有主循环；通过 rAF 轮询 G.mode 与独立事件实现，风险可控。 */
+(function () {
+  'use strict';
+  if (window.__SC_ROUND56__) return;
+  window.__SC_ROUND56__ = 1;
+
+  var LS_PET = 'sc.pet.v1', LS_DECOR = 'sc.decor.v1', LS_ACC = 'sc.acc.v1';
+  function safeGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.ng-r56-panel{display:none;flex-direction:column;gap:8px;padding:10px 14px;margin:6px 0;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 6px 18px rgba(31,42,92,.14)}' +
+    '.ng-r56-panel:not([hidden]){display:flex}' +
+    '.ng-r56-head{display:flex;align-items:center;gap:8px;font:800 14px/1.2 var(--body,#1f2a5c);color:#2b3560}' +
+    '.ng-r56-icon{font-size:22px;line-height:1}' +
+    '.ng-r56-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
+    '.ng-r56-btn{border:2.5px solid #1f2a5c;background:#fff;border-radius:11px;padding:7px 11px;font:800 12.5px/1.2 var(--body,#1f2a5c);color:#1f2a5c;box-shadow:0 2px 0 #1f2a5c;cursor:pointer;touch-action:manipulation}' +
+    '.ng-r56-btn:active{transform:translateY(2px);box-shadow:none}' +
+    '.ng-r56-btn.on{background:#ffe08a}' +
+    '.ng-r56-btn.primary{background:#8fdcc9}' +
+    '.ng-r56-btn.danger{background:#ffd0d0}' +
+    '.ng-r56-status{margin:0;font:700 12px/1.5 var(--body,#1f2a5c);color:#4b587d;text-align:center}' +
+    '#ngAccWrap{margin:10px 0 4px;padding:10px;border:2px dashed #b9c6e6;border-radius:14px;background:#f6f8ff}' +
+    '#ngAccWrap h3{margin:0 0 8px;font:800 13px/1.3 var(--body,#1f2a5c);color:#2b3560}' +
+    '#ngAccWrap .ng-r56-row{gap:6px}';
+  document.head.appendChild(css);
+
+  function makePanel(id, icon, title) {
+    var p = el('div', 'ng-r56-panel'); p.id = id; p.hidden = true;
+    p.innerHTML = '<div class="ng-r56-head"><span class="ng-r56-icon">' + icon + '</span><strong>' + title + '</strong></div>';
+    var dock = $('.panel'); if (dock) dock.appendChild(p); return p;
+  }
+
+  /* ---------------- 运动：跳绳 ---------------- */
+  var sportPanel = makePanel('ngSportPanel', '🏃', '运动 · 跳绳');
+  var sportText = el('p', 'ng-r56-status', '点「开始跳绳」，和小人一起轻轻跳～');
+  var sportBtn = el('button', 'ng-r56-btn primary', '开始跳绳'); sportBtn.type = 'button';
+  sportPanel.appendChild(sportText); sportPanel.appendChild(sportBtn);
+  var sport = { running: false, angle: 0, count: 0, lastCyc: 0, hopT: -1, ropeGroup: null };
+  function ensureRope() {
+    if (sport.ropeGroup) return;
+    var g = new THREE.Group();
+    var ring = mesh(new THREE.TorusGeometry(.5, .012, 8, 48), mat('#ff6b6b', { roughness: .5 }), g);
+    ring.rotation.y = Math.PI / 2;
+    var h1 = mesh(new THREE.CylinderGeometry(.018, .018, .17, 10), mat('#34394b', { roughness: .6 }), g);
+    h1.rotation.z = Math.PI / 2; h1.position.set(.31, 0, 0);
+    var h2 = h1.clone(); h2.position.x = -.31; g.add(h2);
+    g.visible = false; scene.add(g); sport.ropeGroup = g;
+  }
+  function startSport() {
+    ensureRope(); sport.running = true; sport.angle = 0; sport.count = 0; sport.lastCyc = 0; sport.hopT = -1;
+    sport.ropeGroup.visible = true; sportBtn.textContent = '停止跳绳'; sportText.textContent = '跟着绳子轻轻跳，加油！';
+    try { SFX.unlock(); } catch (e) {}
+  }
+  function stopSport(silent) {
+    if (!sport.running && !silent) return;
+    sport.running = false;
+    if (sport.ropeGroup) sport.ropeGroup.visible = false;
+    if (sport.hopT >= 0 && G.v) { sport.hopT = -1; G.v.root.position.y = 0; }
+    sportBtn.textContent = '开始跳绳';
+    if (!silent) {
+      try { if (window.__SC_HAPPY__) window.__SC_HAPPY__(G.v); } catch (e) {}
+      try { say('跳了 ' + sport.count + ' 下，运动完真开心！谢谢你爱我～', 3.4, ''); } catch (e) {}
+      sportText.textContent = '已跳 ' + sport.count + ' 下，真棒！';
+    }
+  }
+  sportBtn.addEventListener('click', function (ev) { ev.stopPropagation(); SFX.unlock(); if (sport.running) stopSport(false); else startSport(); });
+  function updateSport(dt) {
+    if (!sport.running || G.mode !== 'sport' || !G.v) return;
+    var v = G.v; sport.angle += dt * 7.2;
+    var g = sport.ropeGroup; g.visible = true; g.rotation.x = sport.angle;
+    g.position.set(v.root.position.x, v.root.position.y + .98, v.root.position.z + .12);
+    var cyc = Math.floor(sport.angle / (Math.PI * 2));
+    if (cyc > sport.lastCyc) {
+      sport.lastCyc = cyc; sport.count++; sport.hopT = 0;
+      try { SFX.pop && SFX.pop(0); } catch (e) {}
+      sportText.textContent = '已跳 ' + sport.count + ' 下';
+    }
+    if (sport.hopT >= 0) {
+      sport.hopT += dt; var p = sport.hopT / .34;
+      if (p >= 1) { sport.hopT = -1; v.root.position.y = 0; }
+      else v.root.position.y = Math.sin(p * Math.PI) * .16;
+    }
+  }
+
+  /* ---------------- 宠物：猫 / 狗 + 喂食 ---------------- */
+  var PET_POS = V3(0.66, 0, -0.55);
+  var petPanel = makePanel('ngPetPanel', '🐾', '宠物小伙伴');
+  var petSpeciesRow = el('div', 'ng-r56-row');
+  var petFoodRow = el('div', 'ng-r56-row');
+  var petFeedBtn = el('button', 'ng-r56-btn primary', '喂它'); petFeedBtn.type = 'button';
+  var petStatus = el('p', 'ng-r56-status', '选一只小猫或小狗，再选食物喂它吧～');
+  petPanel.appendChild(petSpeciesRow); petPanel.appendChild(petFoodRow); petPanel.appendChild(petFeedBtn); petPanel.appendChild(petStatus);
+  var PET_FOODS = {
+    cat: [{ id: 'fish', name: '小鱼' }, { id: 'kibble', name: '猫粮' }],
+    dog: [{ id: 'bone', name: '骨头' }, { id: 'dogfood', name: '狗粮' }]
+  };
+  var pet = { type: null, group: null, head: null, tail: null, food: null, foodMesh: null, foodStart: null, feedT: -1, anim: 0, happy: 0 };
+  function removePet() { if (pet.group && pet.group.parent) pet.group.parent.remove(pet.group); pet.group = null; pet.head = null; pet.tail = null; pet.foodMesh = null; }
+  function buildPet(type) {
+    removePet();
+    var g = new THREE.Group();
+    var fur = mat(type === 'cat' ? '#f3b27a' : '#c99a6b', { roughness: .85 });
+    var furD = mat(type === 'cat' ? '#e08f52' : '#a9794f', { roughness: .85 });
+    var cream = mat('#ffe3c6', { roughness: .9 });
+    var dark = mat('#2b2b33', { roughness: .4 });
+    function add(geo, m, x, y, z, rx, ry, rz) { var o = mesh(geo, m, g); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o; }
+    add(new THREE.SphereGeometry(.22, 20, 16), fur, 0, .22, 0).scale.set(1.25, .92, 1);
+    for (var i = 0; i < 4; i++) add(new THREE.CylinderGeometry(.032, .036, .13, 8), furD, (i % 2 ? .12 : -.12), .075, (i < 2 ? .1 : -.1));
+    var head = add(new THREE.SphereGeometry(.16, 20, 16), fur, 0, .47, .07); pet.head = head;
+    add(new THREE.SphereGeometry(.075, 14, 10), cream, 0, .42, .2);
+    add(new THREE.SphereGeometry(.022, 10, 8), dark, -.055, .49, .2);
+    add(new THREE.SphereGeometry(.022, 10, 8), dark, .055, .49, .2);
+    add(new THREE.SphereGeometry(.018, 10, 8), mat('#ff9bb0', { roughness: .6 }), 0, .43, .265);
+    if (type === 'cat') {
+      add(new THREE.ConeGeometry(.06, .13, 4), fur, -.095, .6, .05, 0, 0, .22);
+      add(new THREE.ConeGeometry(.06, .13, 4), fur, .095, .6, .05, 0, 0, -.22);
+      var tail = add(new THREE.CylinderGeometry(.022, .014, .36, 8), furD, .23, .3, -.12, .5, 0, -.7); pet.tail = tail;
+      for (var w = 0; w < 3; w++) { add(new THREE.BoxGeometry(.12, .006, .006), cream, -.13, .43 + w * .02, .24, 0, 0, .1); add(new THREE.BoxGeometry(.12, .006, .006), cream, .13, .43 + w * .02, .24, 0, 0, -.1); }
+    } else {
+      add(new THREE.SphereGeometry(.07, 14, 10), furD, -.15, .46, .05).scale.set(.7, 1.25, .5);
+      add(new THREE.SphereGeometry(.07, 14, 10), furD, .15, .46, .05).scale.set(.7, 1.25, .5);
+      add(new THREE.BoxGeometry(.1, .07, .09), cream, 0, .41, .22);
+      var dtail = add(new THREE.CylinderGeometry(.024, .016, .26, 8), furD, .22, .34, -.12, .3, 0, -.9); pet.tail = dtail;
+    }
+    g.position.copy(PET_POS); g.scale.setScalar(.62); scene.add(g);
+    pet.group = g; pet.type = type; safeSet(LS_PET, type);
+    return g;
+  }
+  function renderPetSpecies() {
+    petSpeciesRow.innerHTML = '';
+    [['cat', '🐱 小猫'], ['dog', '🐶 小狗']].forEach(function (pair) {
+      var b = el('button', 'ng-r56-btn' + (pet.type === pair[0] ? ' on' : ''), pair[1]); b.type = 'button';
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); SFX.unlock(); buildPet(pair[0]); pet.food = PET_FOODS[pair[0]][0].id; renderPetSpecies(); renderPetFood(); petStatus.textContent = '选好食物，点「喂它」或直接点宠物～'; });
+      petSpeciesRow.appendChild(b);
+    });
+  }
+  function renderPetFood() {
+    petFoodRow.innerHTML = '';
+    (PET_FOODS[pet.type] || []).forEach(function (f) {
+      var b = el('button', 'ng-r56-btn' + (pet.food === f.id ? ' on' : ''), f.name); b.type = 'button';
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); SFX.unlock(); pet.food = f.id; renderPetFood(); });
+      petFoodRow.appendChild(b);
+    });
+  }
+  function buildPetFood(id) {
+    var g = new THREE.Group();
+    if (id === 'fish') {
+      var body = mesh(new THREE.SphereGeometry(.05, 12, 10), mat('#7fc7e8', { roughness: .6 }), g); body.scale.set(1.5, .8, .8);
+      mesh(new THREE.ConeGeometry(.04, .07, 8), mat('#5aa9d6', { roughness: .6 }), g).position.x = -.08;
+    } else if (id === 'bone') {
+      mesh(new THREE.CylinderGeometry(.018, .018, .12, 8), mat('#f3ead6', { roughness: .8 }), g).rotation.z = Math.PI / 2;
+      mesh(new THREE.SphereGeometry(.03, 10, 8), mat('#f3ead6', { roughness: .8 }), g).position.set(.06, .02, 0);
+      mesh(new THREE.SphereGeometry(.03, 10, 8), mat('#f3ead6', { roughness: .8 }), g).position.set(-.06, .02, 0);
+    } else if (id === 'kibble') {
+      mesh(new THREE.BoxGeometry(.07, .05, .06), mat('#b07a45', { roughness: .9 }), g);
+    } else {
+      mesh(new THREE.CylinderGeometry(.05, .05, .035, 12), mat('#8a5a34', { roughness: .9 }), g);
+    }
+    return g;
+  }
+  function petHearts() {
+    if (!pet.head) return;
+    var p = pet.head.getWorldPosition(V3()).project(camera);
+    var cx = (p.x * .5 + .5) * innerWidth, cy = (-p.y * .5 + .5) * innerHeight;
+    for (var i = 0; i < 4; i++) {
+      var s = el('span'); s.textContent = '♥';
+      s.style.cssText = 'position:fixed;left:' + (cx + (Math.random() - .5) * 50) + 'px;top:' + (cy - 10) + 'px;color:#ff7aa8;font:700 18px system-ui,sans-serif;pointer-events:none;z-index:62;animation:ngHeart 1.5s ease-out forwards';
+      document.body.appendChild(s); setTimeout(function (node) { return function () { node.remove(); }; }(s), 1600);
+    }
+  }
+  function feedPet() {
+    if (!pet.group) { petStatus.textContent = '先选一只小猫或小狗吧～'; return; }
+    if (!pet.food) { petStatus.textContent = '先选一种宠物食物吧～'; return; }
+    if (pet.feedT >= 0) return;
+    var mouth = pet.head.getWorldPosition(V3()).add(V3(0, -.05, .12));
+    var fm = buildPetFood(pet.food); fm.position.copy(mouth).add(V3(0, .12, .18)); scene.add(fm);
+    pet.foodMesh = fm; pet.foodStart = fm.position.clone(); pet.feedT = 0; pet.happy = 1;
+    try { SFX.pop && SFX.pop(0); } catch (e) {}
+  }
+  petFeedBtn.addEventListener('click', function (ev) { ev.stopPropagation(); SFX.unlock(); feedPet(); });
+  canvas.addEventListener('pointerdown', function (e) {
+    if (G.mode !== 'pet' || e.target !== canvas || !pet.group) return;
+    try {
+      var ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
+      var hits = ray.intersectObjects(pet.group.children, true);
+      if (hits.length) feedPet();
+    } catch (err) {}
+  });
+  function updatePet(dt) {
+    if (!pet.group) return;
+    pet.anim += dt;
+    pet.group.position.y = PET_POS.y + Math.sin(pet.anim * 2.2) * .012;
+    if (pet.tail) pet.tail.rotation.y = Math.sin(pet.anim * 6) * .5;
+    if (pet.head) pet.head.rotation.z = Math.sin(pet.anim * 1.4) * .06;
+    if (pet.feedT >= 0) {
+      pet.feedT += dt; var p = pet.feedT / .75;
+      if (pet.head) pet.head.rotation.x = p < .55 ? .32 * Math.sin(p * Math.PI * 2) : 0;
+      if (pet.foodMesh && pet.foodStart && pet.head) {
+        var mouth = pet.head.getWorldPosition(V3()).add(V3(0, -.05, .12));
+        if (p < .3) pet.foodMesh.position.lerpVectors(pet.foodStart, mouth, p / .3);
+        else { pet.foodMesh.position.copy(mouth); var sc = Math.max(.01, 1 - (p - .3) / .5); pet.foodMesh.scale.setScalar(sc); }
+      }
+      if (p >= 1) {
+        pet.feedT = -1;
+        if (pet.foodMesh && pet.foodMesh.parent) pet.foodMesh.parent.remove(pet.foodMesh);
+        pet.foodMesh = null; pet.foodStart = null; pet.happy = 1; petHearts();
+        petStatus.textContent = '谢谢主人～好开心！';
+        try { say('谢谢主人，真好吃！', 2.4, ''); } catch (e) {}
+      }
+    }
+    if (pet.happy > 0) pet.happy = Math.max(0, pet.happy - dt * .5);
+  }
+  var savedPet = safeGet(LS_PET, null);
+  if (savedPet === 'cat' || savedPet === 'dog') { pet.type = savedPet; buildPet(savedPet); pet.food = PET_FOODS[savedPet][0].id; }
+  renderPetSpecies(); renderPetFood();
+
+  /* ---------------- 房间装饰：预设槽位 + 可切换 + 持久化 ---------------- */
+  var decorPanel = makePanel('ngDecorPanel', '🛋️', '布置小家');
+  var decorRow = el('div', 'ng-r56-row');
+  var decorClear = el('button', 'ng-r56-btn danger', '收回全部'); decorClear.type = 'button';
+  var decorStatus = el('p', 'ng-r56-status', '点物品即摆到房间空位，再点一次收回；布置会自动保存。');
+  decorPanel.appendChild(decorRow); decorPanel.appendChild(decorClear); decorPanel.appendChild(decorStatus);
+  var DECOR_SLOTS = {
+    rug: { pos: [0.12, .012, -0.34], ry: 0 },
+    table: { pos: [0.8, 0, -1.02], ry: -.2 },
+    chair: { pos: [0.42, 0, -1.18], ry: .15 },
+    plant: { pos: [1.02, 0, -1.12], ry: 0 },
+    lamp: { pos: [0.98, 0, -0.72], ry: 0 },
+    picture: { pos: [-0.12, 1.28, -1.36], ry: 0 },
+    balloons: { pos: [0.92, 1.18, -1.18], ry: 0 },
+    stars: { pos: [-0.1, 1.52, -1.35], ry: 0 },
+    petbed: { pos: [0.72, 0, -0.98], ry: 0 },
+    toy: { pos: [0.34, 0, -0.72], ry: 0 }
+  };
+  var decorGroups = {};
+  function buildDecor(type) {
+    var g = new THREE.Group();
+    function add(geo, m, x, y, z, rx, ry, rz) { var o = mesh(geo, m, g); o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); return o; }
+    if (type === 'rug') { var r = add(new THREE.CircleGeometry(.58, 36), mat('#f6c6d4', { roughness: .95 }), 0, 0, 0, -Math.PI / 2); r.scale.set(1.25, .78, 1); }
+    else if (type === 'table') {
+      add(new THREE.BoxGeometry(.52, .05, .36), mat('#d9a86c', { roughness: .7 }), 0, .42, 0);
+      [[-.22, -.14], [.22, -.14], [-.22, .14], [.22, .14]].forEach(function (p) { add(new THREE.CylinderGeometry(.025, .025, .4, 8), mat('#b9854f'), p[0], .2, p[1]); });
+    } else if (type === 'chair') {
+      add(new THREE.BoxGeometry(.34, .05, .34), mat('#e8b878'), 0, .32, 0);
+      add(new THREE.BoxGeometry(.34, .34, .05), mat('#e8b878'), 0, .5, -.15);
+      [[-.14, -.13], [.14, -.13], [-.14, .13], [.14, .13]].forEach(function (p) { add(new THREE.CylinderGeometry(.02, .02, .3, 8), mat('#b9854f'), p[0], .15, p[1]); });
+    } else if (type === 'plant') {
+      add(new THREE.CylinderGeometry(.12, .1, .18, 14), mat('#c97b54'), 0, .09, 0);
+      add(new THREE.SphereGeometry(.16, 16, 12), mat('#7cbb5e'), 0, .28, 0).scale.set(1, 1.1, 1);
+      add(new THREE.SphereGeometry(.12, 14, 10), mat('#8fd06f'), -.1, .36, .04);
+      add(new THREE.SphereGeometry(.11, 14, 10), mat('#6fae52'), .1, .34, -.03);
+    } else if (type === 'lamp') {
+      add(new THREE.CylinderGeometry(.09, .11, .04, 14), mat('#8a93a6'), 0, .02, 0);
+      add(new THREE.CylinderGeometry(.018, .018, .5, 8), mat('#8a93a6'), 0, .27, 0);
+      add(new THREE.ConeGeometry(.14, .18, 16), mat('#ffe9a8', { emissive: '#ffd76a', emissiveIntensity: .35 }), 0, .58, 0);
+    } else if (type === 'picture') {
+      add(new THREE.BoxGeometry(.42, .34, .035), mat('#b9854f'), 0, 0, 0);
+      add(new THREE.PlaneGeometry(.34, .26), mat('#cfe8ff', { roughness: .8 }), 0, 0, .02);
+      add(new THREE.SphereGeometry(.04, 10, 8), mat('#ffd23f'), .08, .05, .025);
+    } else if (type === 'balloons') {
+      [['#ff8fab', -.12, 1.28], ['#8fd0ff', .02, 1.34], ['#ffd23f', .15, 1.26]].forEach(function (b) {
+        add(new THREE.SphereGeometry(.09, 16, 12), mat(b[0], { roughness: .55 }), b[1], b[2], 0).scale.set(1, 1.2, 1);
+        add(new THREE.CylinderGeometry(.004, .004, .34, 6), mat('#9aa3ad'), b[1], b[2] - .2, 0);
+      });
+    } else if (type === 'stars') {
+      for (var s = 0; s < 9; s++) {
+        var x = -.78 + s * .195;
+        add(new THREE.OctahedronGeometry(.035), mat('#ffe08a', { emissive: '#ffcf5c', emissiveIntensity: .5 }), x, Math.sin(s) * .03, 0);
+      }
+    } else if (type === 'petbed') {
+      add(new THREE.CylinderGeometry(.24, .26, .1, 20), mat('#ffd9a8', { roughness: .95 }), 0, .05, 0).scale.set(1.35, 1, .9);
+      add(new THREE.TorusGeometry(.22, .045, 10, 24), mat('#f2a65a', { roughness: .9 }), 0, .11, 0).rotation.x = Math.PI / 2;
+    } else if (type === 'toy') {
+      add(new THREE.SphereGeometry(.07, 14, 10), mat('#ff8fab'), 0, .07, 0);
+      add(new THREE.ConeGeometry(.035, .08, 10), mat('#ffd23f'), .08, .12, 0, 0, 0, -.5);
+    }
+    var slot = DECOR_SLOTS[type];
+    g.position.set(slot.pos[0], slot.pos[1], slot.pos[2]); g.rotation.y = slot.ry || 0;
+    g.userData.decor = type; scene.add(g); decorGroups[type] = g; return g;
+  }
+  function toggleDecor(type) {
+    if (decorGroups[type]) { var g = decorGroups[type]; if (g.parent) g.parent.remove(g); delete decorGroups[type]; }
+    else buildDecor(type);
+    var saved = safeGet(LS_DECOR, {}); saved[type] = !!decorGroups[type]; safeSet(LS_DECOR, saved);
+    syncDecorButtons();
+  }
+  function syncDecorButtons() { decorRow.querySelectorAll('[data-decor]').forEach(function (b) { b.classList.toggle('on', !!decorGroups[b.dataset.decor]); }); }
+  Object.keys(DECOR_SLOTS).forEach(function (type) {
+    var label = { rug: '地毯', table: '小桌', chair: '椅子', plant: '盆栽', lamp: '台灯', picture: '挂画', balloons: '气球', stars: '星星灯', petbed: '宠物窝', toy: '玩具' }[type] || type;
+    var b = el('button', 'ng-r56-btn', label); b.type = 'button'; b.dataset.decor = type;
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); SFX.unlock(); toggleDecor(type); });
+    decorRow.appendChild(b);
+  });
+  decorClear.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    Object.keys(decorGroups).forEach(function (t) { var g = decorGroups[t]; if (g.parent) g.parent.remove(g); delete decorGroups[t]; });
+    safeSet(LS_DECOR, {}); syncDecorButtons();
+  });
+  var savedDecor = safeGet(LS_DECOR, {});
+  Object.keys(savedDecor).forEach(function (t) { if (savedDecor[t] && DECOR_SLOTS[t]) buildDecor(t); });
+  syncDecorButtons();
+
+  /* ---------------- 衣柜：帽子/蝴蝶结 + 鞋子配色（打通现有外观面板） ---------------- */
+  var accWrap = null;
+  function ensureAccWrap() {
+    if (accWrap) return accWrap;
+    var ws = $('#lookModal .look-workspace'); if (!ws) return null;
+    accWrap = el('div', 'ng-acc-wrap'); accWrap.id = 'ngAccWrap';
+    accWrap.innerHTML = '<h3>帽子 · 蝴蝶结 · 鞋子</h3><div class="ng-r56-row" id="ngAccRow"></div><div class="ng-r56-row" id="ngShoeRow" style="margin-top:6px"></div>';
+    ws.appendChild(accWrap);
+    var accRow = accWrap.querySelector('#ngAccRow'), shoeRow = accWrap.querySelector('#ngShoeRow');
+    [['none', '无'], ['bow', '蝴蝶结'], ['cap', '棒球帽'], ['beanie', '毛线帽']].forEach(function (p) {
+      var b = el('button', 'ng-r56-btn', p[1]); b.type = 'button'; b.dataset.acc = p[0];
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); setAcc('headAcc', p[0]); });
+      accRow.appendChild(b);
+    });
+    [['none', '原鞋'], ['sneaker', '小白鞋'], ['boot', '小靴子'], ['maryjane', '小皮鞋']].forEach(function (p) {
+      var b = el('button', 'ng-r56-btn', p[1]); b.type = 'button'; b.dataset.shoe = p[0];
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); setAcc('shoeStyle', p[0]); });
+      shoeRow.appendChild(b);
+    });
+    return accWrap;
+  }
+  function syncAccUI() {
+    if (!accWrap) return;
+    var ha = (APPEAR.look && APPEAR.look.headAcc) || 'none', ss = (APPEAR.look && APPEAR.look.shoeStyle) || 'none';
+    accWrap.querySelectorAll('[data-acc]').forEach(function (b) { b.classList.toggle('on', b.dataset.acc === ha); });
+    accWrap.querySelectorAll('[data-shoe]').forEach(function (b) { b.classList.toggle('on', b.dataset.shoe === ss); });
+  }
+  function setAcc(key, val) {
+    try {
+      APPEAR.look = APPEAR.look || {}; APPEAR.look[key] = val;
+      var acc = safeGet(LS_ACC, {}); acc[key] = val; safeSet(LS_ACC, acc);
+      if (typeof persistAppearance === 'function') persistAppearance();
+      if (G.v) { G.v.look = G.v.look || {}; G.v.look[key] = val; G.v.applyLook(Object.assign({}, G.v.look)); }
+    } catch (e) {}
+    syncAccUI();
+  }
+  function applyAcc(v) {
+    try {
+      if (!v.headPivot) return;
+      if (v._scAcc) { if (v._scAcc.parent) v._scAcc.parent.remove(v._scAcc); v._scAcc = null; }
+      var type = v.look && v.look.headAcc; if (!type || type === 'none') return;
+      var g = new THREE.Group(); g.position.set(0, .56, .02); v.headPivot.add(g); v._scAcc = g;
+      if (type === 'bow') {
+        var m = mat('#ff7aa8', { roughness: .7 });
+        var l = mesh(new THREE.SphereGeometry(.07, 14, 10), m, g); l.scale.set(1.3, .8, .5); l.position.set(-.07, 0, 0);
+        var r = mesh(new THREE.SphereGeometry(.07, 14, 10), m, g); r.scale.set(1.3, .8, .5); r.position.set(.07, 0, 0);
+        mesh(new THREE.SphereGeometry(.035, 12, 8), mat('#e85d8c'), g);
+      } else if (type === 'cap') {
+        var c = mat('#5aa9e6', { roughness: .7 });
+        var top = mesh(new THREE.SphereGeometry(.17, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), c, g); top.position.y = .02;
+        var brim = mesh(new THREE.BoxGeometry(.2, .025, .14), c, g); brim.position.set(0, .01, .16);
+      } else if (type === 'beanie') {
+        var bm = mat('#b79cff', { roughness: .95 });
+        var cap = mesh(new THREE.SphereGeometry(.175, 18, 12, 0, Math.PI * 2, 0, Math.PI * .62), bm, g); cap.position.y = .02;
+        var rim = mesh(new THREE.TorusGeometry(.15, .025, 10, 24), mat('#9a7fe8'), g); rim.rotation.x = Math.PI / 2; rim.position.y = .02;
+        mesh(new THREE.SphereGeometry(.035, 10, 8), mat('#fff3b0'), g).position.y = .18;
+      }
+    } catch (e) {}
+  }
+  function applyShoe(v) {
+    try {
+      if (!v.legs || !v.legs.length) return;
+      var style = v.look && v.look.shoeStyle; var color = { sneaker: '#f4f6fb', boot: '#7a4a2b', maryjane: '#2b2b33' }[style];
+      v.legs.forEach(function (leg) {
+        leg.children.forEach(function (c) {
+          if (!c.isMesh || !c.material) return;
+          var isShoe = c.geometry && c.geometry.type === 'SphereGeometry' && c.position && c.position.y < 0.2;
+          if (isShoe) { if (color) c.material.color.set(color); else c.material.color.set('#2b2b33'); }
+        });
+      });
+    } catch (e) {}
+  }
+  var oldApplyLook = Villain.prototype.applyLook;
+  Villain.prototype.applyLook = function () {
+    var incoming = arguments[0] || {};
+    var prevAcc = (this.look && this.look.headAcc) || incoming.headAcc;
+    var prevShoe = (this.look && this.look.shoeStyle) || incoming.shoeStyle;
+    var out = oldApplyLook.apply(this, arguments);
+    try {
+      if (!this.look) this.look = {};
+      if (prevAcc) this.look.headAcc = prevAcc;
+      if (prevShoe) this.look.shoeStyle = prevShoe;
+      applyAcc(this); applyShoe(this);
+    } catch (e) {}
+    return out;
+  };
+  var savedAcc = safeGet(LS_ACC, null);
+  if (savedAcc && APPEAR && APPEAR.look) { Object.assign(APPEAR.look, savedAcc); }
+  function initAccUI() { ensureAccWrap(); syncAccUI(); }
+  initAccUI();
+  // boot() 可能在本 IIFE 之前已建角色；合并存档后对当前角色重放一次外观，确保配饰/鞋色首屏生效
+  try { if (G.v && savedAcc) { G.v.look = Object.assign({}, G.v.look, savedAcc); G.v.applyLook(Object.assign({}, G.v.look)); } } catch (e) {}
+  var lookModal = $('#lookModal');
+  if (lookModal) new MutationObserver(function () { if (!lookModal.hidden) { initAccUI(); } }).observe(lookModal, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  var appearanceBtn = $('#appearanceBtn');
+  if (appearanceBtn) appearanceBtn.addEventListener('click', function () { setTimeout(initAccUI, 60); }, true);
+
+  /* ---------------- 主轮询：面板显隐 + 各系统更新 ---------------- */
+  var lastT = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    try {
+      var m = G.mode;
+      sportPanel.hidden = m !== 'sport';
+      petPanel.hidden = m !== 'pet';
+      decorPanel.hidden = m !== 'decor';
+      if (m !== 'sport') stopSport(true);
+      updateSport(dt); updatePet(dt);
+    } catch (e) {}
+  }
+  requestAnimationFrame(loop);
+})();
 
 </script>
 <script>
