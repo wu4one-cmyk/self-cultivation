@@ -455,6 +455,10 @@ body .modes .mode[data-mode="malangi"].on{background:#c9a4f5;color:var(--ink);bo
 
 /* 말랑이 모드에서는 본편 도구칸·말풍선·안내문을 치운다. 방과 캐릭터, 아래 패널 틀은 본편 그대로 쓴다. */
 body.malangi-active #bubble,body.malangi-active #careCaption,body.malangi-active .player-bubble,body.malangi-active #hint,body.malangi-active #ngItemHelp,body.malangi-active #ngAuxPanel,body.malangi-active .ng-scroll-frame,body.malangi-active #hitTools,body.malangi-active #careTools{display:none!important}
+/* 温柔陪伴版：隐藏暴力攻击入口与包扎工具；伤害在 JS 层彻底禁用 */
+.mode[data-mode="hit"]{display:none!important}
+#hitTools{display:none!important}
+[data-care="bandage"]{display:none!important}
 body.malangi-active #ngAvoidLabel,body.malangi-active #recordBtn{display:none!important}
 
 /* 위쪽 버튼: 설정은 본편 자리(왼쪽 위) 그대로, 「나를 떠올리기」는 그 옆에 붙인다. */
@@ -517,8 +521,8 @@ body.look-editing #mlHeading,body.look-editing #mlHint,body.ng-intro #mlHeading,
   <div class="hint" id="hint"></div>
   <div class="panel">
     <div class="modes" role="group" aria-label="모드">
-      <button class="mode on" data-mode="hit" aria-pressed="true">나 손보기</button>
-      <button class="mode" data-mode="care" aria-pressed="false">나 돌보기</button>
+      <button class="mode" data-mode="hit" aria-pressed="false">闹他一下</button>
+      <button class="mode on" data-mode="care" aria-pressed="true">照料自己</button>
     </div>
     <div class="tools" id="hitTools" data-set="hit" role="group" aria-label="나 손보기 도구">
       <button class="tool on" data-tool="hand"><svg viewBox="0 0 48 48"><use href="#i-fist"/></svg>맨손</button>
@@ -2976,8 +2980,9 @@ ntag.renderOrder = 2;
     // SC_STABILITY_20260918A: preview choices remain editable; no in-game smile.
     const inGame = this.hostScene === scene;
     const open = M.open; // Keep talking, chewing and hit-reaction mouth movement.
+    const scHappy = inGame && this._scHappyUntil && G.time < this._scHappyUntil;
     const sm = inGame
-      ? Math.min(-0.35, Number.isFinite(M.smile) ? M.smile : -0.35)
+      ? (scHappy ? Math.max(0.9, Number.isFinite(M.smile) ? M.smile : 0.9) : Math.min(-0.35, Number.isFinite(M.smile) ? M.smile : -0.35))
       : M.smile;
     const sk = inGame ? 0 : M.smirk;
     const lipC = L.lipColor;
@@ -4178,7 +4183,7 @@ SFX.setOn(PREF.sound);
 
 /* ================= 상태 ================= */
 const G = {
-  mode: 'hit', tool: 'hand', care: 'hand', v: null,
+  mode: 'care', tool: 'hand', care: 'hand', v: null,
   time: 0, hitstop: 0, shake: 0, shakeT: 0, combo: [], lastSay: 0, lastAct: 0, lastIdle: 0,
   attacks: [], ptr: null, hug: false, hugHands: 0, nextHand: 1, junk: [],
   viewH: 3, camDist: 6, careAnim: null, busy: 0
@@ -5126,9 +5131,13 @@ function feedMarshmallow(v) {
 
 
 function applyHit(h) {
-  
   const v = G.v;
-if (!v) return;
+  if (!v) return;
+  // 温柔陪伴版：彻底禁用攻击伤害。任何残留攻击调用都只触发害羞/爱心，不产生掉血、伤口或疼痛。
+  if (window.__SC_NO_HARM__ !== false) {
+    try { window.__SC_HAPPY__?.(v, { kind: 'hit' }); } catch (_) {}
+    return;
+  }
 
 const P = clamp(Number(h.power) || .1, .05, 3);
 const soft = h.tool === 'tissue';
@@ -5642,7 +5651,7 @@ const CARE_COMMON=[
 // 每个动作专属的温柔台词。
 const CARE_ONLY={
   hand:['来，就这样轻轻摸一摸吧。'],
-  hug:['不用说话，就这样抱着我就好。','没关系，靠在我怀里歇一会儿。','来，就这样抱一会儿吧。'],
+  hug:['不用说话，就这样抱着我就好。','没关系，靠在我怀里歇一会儿。','来，就这样抱一会儿吧。','谢谢……可以靠一下吗？提这种请求，有点不好意思。谢谢你爱我。'],
   love:['我爱你，只是想告诉你。','谢谢你爱我，我也爱你。'],
   clap:['我想为你鼓鼓掌。'],
   five:['把手给我，我们击个掌吧。']
@@ -6602,6 +6611,7 @@ function updateVillain(v, dt) {
         popText('쿠당탕!!', R.position.clone().add(V3(0, 0.5, 0)), 'slam', 58);
         shakeCam(0.07); vib([30, 20, 50]); G.hitstop = 0.09;
         const P = clamp(sp / 3, 1, 2);
+        if (window.__SC_NO_HARM__ === false) {
         v.st.hits++; v.damage += P * 2.2; v.fear = clamp(v.fear + 0.2, 0, 1);
         v.eyeShut = 0.8; v.dizzy = 2.8;
         v.bruises.push({ x: rnd(300, 720), y: rnd(250, 700), r: 70, lv: 1.5, heal: 1 }); v.faceDirty = true;
@@ -6610,6 +6620,7 @@ function updateVillain(v, dt) {
         if (v.look.glassesStyle!=='none' && !v.glassOff && Math.random() < 0.7) breakGlasses();
         for (let i = 0; i < 8; i++) spawnDrop(v.mouthWorld(), V3(rnd(-1.5, 1.5), rnd(1, 2.5), rnd(-0.5, 1)), 'blood', rnd(0.01, 0.02));
         for (let i = 0; i < 2; i++) popButton({});
+        }
       }
       if (Math.abs(ph.vel.y) > 1.2) { ph.vel.y = Math.abs(ph.vel.y) * 0.3; ph.vel.x *= 0.5; ph.vel.z *= 0.5; ph.spin *= 0.4; }
       else {
@@ -6701,6 +6712,7 @@ a.hand.rotation.set(0, c.hy, 0);
   if (v.petT > 0) { v.petT -= dt; tz += -v.petX * 0.25; tx += 0.15; }
   if(cf){tx=cf.x;ty=cf.y;tz=cf.z;}
   v.headPivot.rotation.set(tx + S.hx + idle * 0.3, ty + S.hy, tz + S.hz + idle);
+  if (v._scHappyUntil && G.time < v._scHappyUntil && v.ouch <= 0) { v.headPivot.rotation.x += 0.15; v.headPivot.rotation.z += 0.10 * Math.sin(G.time * 3.1); }
   const sq = S.sq;
   v.head.scale.set(1 - sq * 0.35, 1 + sq, 1 - sq * 0.35);
   // 눈
@@ -6710,6 +6722,7 @@ a.hand.rotation.set(0, c.hy, 0);
   const blinking = v.blink < 0 ? 1 : 0;
   v.squint = Math.max(0, (v.squint || 0) - dt * 0.8);
   if(v.petT>0&&!cf)v.squint=.75;
+  if(v._scHappyUntil && G.time < v._scHappyUntil) v.squint = Math.max(v.squint || 0, .78);
   let open = { smug: 0.62, fluster: 1, beg: 0.9, cry: 0.62, soft: 0.65, hug: 0.6 }[mood];
   if(cf)open=cf.open;else open=Math.min(open,1-v.squint);
   if (v.state === 'grabbed' || v.state === 'air') open = 1;
@@ -6762,6 +6775,7 @@ a.hand.rotation.set(0, c.hy, 0);
   else Object.assign(TG, { open: 0.3, smile: -0.5, smirk: 0, wide: 1 }), M.shape = 'wail';
   if (v.petT > 0 && v.ouch<=0&&!cf) Object.assign(TG, { open: 0, smile: 0.7, smirk: 0 });
   if (v.state === 'grabbed' || v.state === 'air') Object.assign(TG, { open: 0.85, smile: -0.5, smirk: 0, wide: 1.1 });
+  if (v._scHappyUntil && G.time < v._scHappyUntil && v.ouch <= 0) Object.assign(TG, { open: .04, smile: .9, smirk: 0, wide: .82 });
 
 
 // 마시멜로 먹기: 입을 작게 열고 닫으며 오물오물.
@@ -9921,7 +9935,7 @@ if (G.tool==='brick') {
   const WARM_REPLIES = {
     comfort: ['有你安慰我，心里暖暖的。', '谢谢你陪着我，我好多了。', '嗯，我听到啦，有你真好。'],
     hand: ['被你摸摸头，好舒服呀。', '嘿嘿，再摸一下好不好。', '你的手好温暖。'],
-    hug: ['抱抱好安心，我不想松开。', '在你怀里好幸福。', '谢谢你抱我。'],
+    hug: ['抱抱好安心，我不想松开。', '在你怀里好幸福。', '谢谢你抱我。', '谢谢……可以靠一下吗？提这种请求，有点不好意思。谢谢你爱我。'],
     love: ['我也爱你，谢谢你爱我。', '听到你说爱我，我好开心。', '我最喜欢你啦。'],
     thumb: ['嘿嘿，被你夸奖啦。', '我会继续努力的。', '谢谢你的鼓励。'],
     clap: ['谢谢你为我鼓掌，我好开心。', '掌声收到啦，嘿嘿。'],
@@ -11442,7 +11456,7 @@ function ngPoseHug(v,dt){
     petPerSecond:6,hugPerSecond:9,washSeconds:3.2,waterCount:256,sparkCount:20,foodStainMax:32,foodCrumbMax:80});
   const NAME_KEY='self-cultivation.identity.v1';
   const intro=$('#ngIntro'),nameForm=$('#ngNameForm'),nameInput=$('#ngNameInput');
-  let introStage='name',ready=false,owner=null,auxPointer=null,eating=null,dodge=null;
+  let introStage='name',ready=false,owner=null,auxPointer=null,eating=null,dodge=null,directMeal=null,feedShyUsed=false;
   let poseSnapshot=null,careHealAt=-100,petTalkAt=-100,clapTalkAt=-100,foodSerial=0;
   let sparkTime=0,lastMode=G.mode,foodRecoil=null,throwMotion=null;
   const stats={foodThrown:0,foodImpacts:0,foodLanded:0,foodEaten:0,waterEmitted:0,openingLines:0};
@@ -11514,7 +11528,7 @@ function ngPoseHug(v,dt){
 
   /* Keep the eight-item grid intact; feeding and washing are mode buttons. */
   const modes=$('.modes');
-  for(const [mode,label] of [['feed','喂食物'],['wash','洗澡'],['sleep','睡觉']]){
+  for(const [mode,label] of [['feed','一起吃'],['wash','擦擦身子'],['sleep','哄他睡']]){
     const b=document.createElement('button');b.className='mode';b.dataset.mode=mode;
     GameLocale.text(b, label);b.setAttribute('aria-pressed','false');modes.append(b);
     b.addEventListener('click',()=>{
@@ -11619,7 +11633,7 @@ function ngPoseHug(v,dt){
     if(auxMode()){
       GameLocale.text(auxPanel.querySelector('.ng-action-icon'), G.mode==='feed'?'🍜':'🚿');
       GameLocale.html(auxPanel.querySelector('p'), G.mode==='feed'
-        ?'<em class="ng-creed-lead">先选一种食物，再点小人或画面投喂，</em><strong class="ng-creed-punch">一次只吃这一种，慢慢吃不会清空哦</strong>'
+        ?'<em class="ng-creed-lead">先选一种食物，再点小人或「喂给小人」，</em><strong class="ng-creed-punch">一口给你、一口给他，一次只吃这一种</strong>'
         :'<em class="ng-creed-lead">按住画面用水冲洗，</em><strong class="ng-creed-punch">把污渍冲干净就好啦</strong>');
       $('#ngCleanProgress').hidden=G.mode!=='wash';
       if(feedTools)feedTools.hidden=G.mode!=='feed';
@@ -11999,6 +12013,7 @@ function ngPoseHug(v,dt){
   }
   function poseMeal(dt){
     const v=G.v;
+    if(directMeal)return;
     if(G.mode!=='feed'||!v||v.state!=='stand'||v._impactV2||window.__SC_FATIGUE_V1?.active(v))return;
     if(!eating&&G.time>=mealRestUntil)eating=beginMeal(v);
     if(!eating)return;
@@ -12265,6 +12280,7 @@ function ngPoseHug(v,dt){
   }
   function cancelAux(){
     try{wakeSleep(true);}catch(_){}
+    try{cleanupDirectFeed();}catch(_){}
     restorePose();stopWater();eating=null;foodRecoil=null;throwMotion=null;foodRig.visible=false;
     for(const p of [...foods])removeFood(p);
     if(G.v)restoreCareActorHands(G.v);
@@ -12275,7 +12291,7 @@ function ngPoseHug(v,dt){
     e.preventDefault();e.stopImmediatePropagation();if(blocked())return;
     cancelPointer();endHug();stopSocial();clearAttacks();clearDialogue();SFX.unlock();
     if(G.mode==='sleep'){toggleSleep();return;}
-    if(G.mode==='feed'){throwFood(e.clientX,e.clientY);return;}
+    if(G.mode==='feed'){directFeed(G.v);return;}
     auxPointer={id:e.pointerId,x:e.clientX,y:e.clientY};try{canvas.setPointerCapture(e.pointerId);}catch(_){}
     SFX.waterStart?.();
   },{capture:true,passive:false});
@@ -12337,7 +12353,7 @@ function ngPoseHug(v,dt){
         const before=G.careLastVoice;careSay('clap');if(G.careLastVoice!==before)clapTalkAt=G.time;
       }
     }
-    if(auxMode()){muteAux();updateFood(dt);wash(dt);}
+    if(auxMode()){muteAux();updateFood(dt);if(G.mode==='feed')updateDirectFeed(dt);wash(dt);}
     updateSleep(dt);
     updateFoodRecoil(dt);updateFoodStains();updateFoodCrumbs(dt);updateWaterDrops(dt);
     if(dodge){
@@ -12378,6 +12394,11 @@ function ngPoseHug(v,dt){
   feedRandom.innerHTML = '<span class="ng-food-icon" aria-hidden="true">🎲</span><span>随机</span>';
   feedRandom.addEventListener('click', ev => { ev.stopPropagation(); SFX.unlock(); selectedFoodType = null; syncFoodMenu(); });
   feedTools.appendChild(feedRandom);
+  const feedNow = document.createElement('button');
+  feedNow.className = 'tool'; feedNow.type = 'button'; feedNow.dataset.food = 'now';
+  feedNow.innerHTML = '<span class="ng-food-icon" aria-hidden="true">🍽️</span><span>喂给小人</span>';
+  feedNow.addEventListener('click', ev => { ev.stopPropagation(); SFX.unlock(); directFeed(G.v); });
+  feedTools.appendChild(feedNow);
   auxPanel.appendChild(feedTools);
   syncFoodMenu();
   function maybeFeedLine(v, type) {
@@ -12387,24 +12408,165 @@ function ngPoseHug(v,dt){
     let full = 0;
     try { full = Number(window.__SC_FULLNESS_V1?.inspect?.(v)?.fullness) || 0; } catch (_) {}
     const over = full >= 80;
-    const pool = over ? [
-      '肚子鼓鼓的，有点撑啦，先歇一会儿～',
-      '吃得好满足，不过已经有点饱啦，谢谢你！',
-      '唔，再吃就要撑到啦，我们慢慢吃～'
-    ] : [
-      '这口' + name + '好好吃～',
-      '谢谢投喂，' + name + '真香！',
-      '嘴巴鼓鼓的，好满足～',
-      '嗯～' + name + '真好吃，谢谢你！',
-      '慢慢吃，不着急，有你陪着真好。'
-    ];
+    let pool;
+    if (over) {
+      pool = [
+        '肚子鼓鼓的，有点撑啦，先歇一会儿～',
+        '吃得好满足，不过已经有点饱啦，谢谢你！',
+        '唔，再吃就要撑到啦，我们慢慢吃～'
+      ];
+    } else if (!feedShyUsed) {
+      feedShyUsed = true;
+      pool = ['爱、爱我什么的……突然这样，我会害羞的呀。谢谢你爱我。',
+        '这口' + name + '好好吃～',
+        '谢谢投喂，' + name + '真香！'];
+    } else {
+      pool = [
+        '这口' + name + '好好吃～',
+        '谢谢投喂，' + name + '真香！',
+        '嘴巴鼓鼓的，好满足～',
+        '嗯～' + name + '真好吃，谢谢你！',
+        '慢慢吃，不着急，有你陪着真好。'
+      ];
+    }
     try { popText(pick(pool), v.headMesh.getWorldPosition(V3()), 'pat', 30); } catch (_) {}
   }
+
+
+  /* ===== 温柔版：爱心粒子 / 害羞反应 / 近身手到口直接喂食 / 左侧小床 ===== */
+  let happyHeartAt = -10;
+  const heartLayer = document.createElement('div');
+  heartLayer.id = 'ngHeartLayer';
+  heartLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:61;overflow:hidden';
+  document.body.appendChild(heartLayer);
+  const hstyle = document.createElement('style');
+  hstyle.textContent = '@keyframes ngHeart{0%{transform:translate(0,0) scale(.5);opacity:0}18%{opacity:1}100%{transform:translate(14px,-72px) scale(1.25);opacity:0}}';
+  document.head.appendChild(hstyle);
+  function spawnHearts(v, n) {
+    try {
+      if (!v || !heartLayer) return;
+      const p = v.headMesh.getWorldPosition(V3()).project(camera);
+      const cx = (p.x * .5 + .5) * innerWidth, cy = (-p.y * .5 + .5) * innerHeight;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement('span');
+        s.textContent = '♥';
+        const dx = (Math.random() - .5) * 70, dy = -10 - Math.random() * 30;
+        s.style.cssText = 'position:absolute;left:' + (cx + dx) + 'px;top:' + (cy + dy) + 'px;color:#ff7aa8;font:700 ' + (16 + Math.random() * 10) + 'px system-ui,sans-serif;text-shadow:0 2px 6px rgba(255,90,140,.45);pointer-events:none;animation:ngHeart 1.5s ease-out forwards';
+        heartLayer.appendChild(s);
+        setTimeout(() => s.remove(), 1600);
+      }
+    } catch (_) {}
+  }
+  function scHappyShy(v) {
+    if (!v) return;
+    try {
+      v._scHappyUntil = G.time + 2.6;
+      v.squint = Math.max(v.squint || 0, .78);
+      if (G.time - happyHeartAt > 1.05) { happyHeartAt = G.time; spawnHearts(v, 4); }
+    } catch (_) {}
+  }
+  window.__SC_HAPPY__ = scHappyShy;
+  try {
+    const _careSay = careSay;
+    careSay = function (group, force) {
+      const r = _careSay.apply(this, arguments);
+      try { if (G.mode === 'care' && ['love', 'thumb', 'clap', 'five', 'hug', 'hand', 'comfort'].includes(group)) scHappyShy(G.v); } catch (_) {}
+      return r;
+    };
+  } catch (_) {}
+
+  function cleanupDirectFeed() {
+    if (!directMeal) return;
+    const m = directMeal; directMeal = null;
+    try { if (m.g && m.g.parent) m.g.parent.remove(m.g); } catch (_) {}
+    try { restorePose(); } catch (_) {}
+    try { if (G.v) restoreCareActorHands(G.v); } catch (_) {}
+  }
+  function directFeed(v, type) {
+    if (!v || G.mode !== 'feed' || blocked()) return;
+    if (directMeal) return;
+    if (v.state !== 'stand') { try { popText('等小人站稳再喂哦～', v.headMesh.getWorldPosition(V3()), 'pat', 26); } catch (_) {} return; }
+    const t = (type != null ? type : (selectedFoodType != null ? selectedFoodType : nextFood()));
+    const item = FOOD_MENU[t]; if (!item) return;
+    const g = templates[t].clone(true);
+    v.root.updateMatrixWorld(true);
+    const hand = v.armRig[0].hand.getWorldPosition(V3());
+    g.position.copy(hand).add(V3(0, -.04, -.045));
+    scene.add(g);
+    rememberPose(v);
+    directMeal = { v, type: t, g, t: 0, fed: false, eatScale: g.scale.clone(), chewSoundAt: 0, chewBite: item.bite || 'soft' };
+    SFX.unlock(); G.lastAct = G.time;
+  }
+  function updateDirectFeed(dt) {
+    const m = directMeal; if (!m) return;
+    const v = m.v;
+    if (v !== G.v || G.mode !== 'feed') { cleanupDirectFeed(); return; }
+    m.t += dt;
+    try {
+      v.root.updateMatrixWorld(true);
+      const handPos = v.armRig[0].hand.getWorldPosition(V3());
+      const mouthPos = v.mouthWorld();
+      const md = v.mouthDir || dirN(0, v.look.mouthY, .9);
+      const atMouth = v.headMesh.localToWorld(v.surfacePoint(md).addScaledVector(md, .105));
+      if (m.t < .58) { try { mealArm(v, v.armRig[0], atMouth, 1, V3(0, -.3, 1)); } catch (_) {} }
+      if (m.t < .26) { m.g.position.copy(handPos).add(V3(0, -.04, -.045)); }
+      else if (m.t < .52) { const u = ease(clamp((m.t - .26) / .26, 0, 1)); m.g.position.lerpVectors(handPos, mouthPos.clone().add(V3(0, -.01, .02)), u); }
+      else {
+        const bite = clamp((m.t - .52) / .42, 0, 1);
+        m.g.position.copy(mouthPos).add(V3(0, -.01, .02));
+        m.g.scale.copy(m.eatScale).multiplyScalar(1 - bite);
+        v.mouth.talk = 0; v.mouth.open = .16 + .30 * Math.abs(Math.sin(m.t * 19)); v.mouth.smile = .5; v.mouth.wide = .75; v.paintMouth();
+        if (!m.fed && bite >= .45) {
+          m.fed = true;
+          recover(v, CFG.foodRecovery); stats.foodEaten++; window.__SC_RECORD?.add('feed');
+          window.__SC_FULLNESS_V1?.feed(v, FOOD_MENU[m.type].name);
+          maybeFeedLine(v, m.type);
+          scHappyShy(v);
+          m.chewBite = FOOD_MENU[m.type].bite || 'soft'; m.chewSoundAt = G.time;
+          SFX.chew(clamp(mouthPos.x, -1, 1), 1, m.chewBite); foodSplash(m, mouthPos, V3(0, .2, 1), 4);
+        }
+        if (m.fed) {
+          const gap = m.chewBite === 'drink' ? .30 : m.chewBite === 'slurp' ? .24 : .185;
+          if (G.time - m.chewSoundAt > gap) { m.chewSoundAt = G.time; SFX.chew(clamp(mouthPos.x, -1, 1), .8, m.chewBite); }
+        }
+      }
+      if (m.t >= 1.02) cleanupDirectFeed();
+    } catch (_) { cleanupDirectFeed(); }
+  }
+
+  /* ===== 左侧低多边形小床（常显陈设；睡眠时小人靠坐半躺到床沿） ===== */
+  const BED_POS = V3(-0.42, 0, -0.78);
+  const BED_YAW = Math.PI / 2;
+  const BED_SEAT = V3(-0.42, 0, -0.20);
+  let scBed = null;
+  function ensureBed() {
+    if (scBed) return scBed;
+    const g = new THREE.Group();
+    const wood = mat('#d9a86c', { roughness: .62 }), woodD = mat('#c98f57', { roughness: .66 }),
+      mattress = mat('#fff7ec', { roughness: .9 }), blanket = mat('#f2a65a', { roughness: .85 }),
+      blanketCuff = mat('#e88f45', { roughness: .85 }), pillow = mat('#ffffff', { roughness: .92 }),
+      seal = mat('#9aa3ad', { roughness: .8 });
+    const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = mesh(geo, m, g); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); return o; };
+    add(new THREE.BoxGeometry(1.46, .26, 2.02), wood, 0, .30, 0);
+    for (const sx of [-.62, .62]) for (const sz of [-.88, .88]) add(new THREE.BoxGeometry(.12, .30, .12), woodD, sx, .15, sz);
+    add(new THREE.BoxGeometry(1.34, .18, 1.86), mattress, 0, .52, 0);
+    add(new THREE.BoxGeometry(1.46, .72, .12), woodD, 0, .66, -1.02);
+    add(new THREE.BoxGeometry(.66, .16, .42), pillow, 0, .66, -.72);
+    add(new THREE.BoxGeometry(1.36, .10, 1.18), blanket, 0, .63, .28);
+    add(new THREE.BoxGeometry(1.36, .08, .18), blanketCuff, 0, .68, -.28);
+    const sealBody = add(new THREE.SphereGeometry(.16, 18, 14), seal, -.34, .78, -.70); sealBody.scale.set(1.15, .9, 1);
+    add(new THREE.SphereGeometry(.11, 16, 12), seal, -.34, .93, -.78);
+    add(new THREE.SphereGeometry(.05, 10, 8), seal, -.47, .76, -.66).scale.set(1.4, .7, 1);
+    add(new THREE.SphereGeometry(.05, 10, 8), seal, -.21, .76, -.66).scale.set(1.4, .7, 1);
+    g.position.copy(BED_POS); g.rotation.y = BED_YAW; g.scale.setScalar(.68);
+    scene.add(g); scBed = g; return g;
+  }
+  ensureBed();
 
   // 睡觉面板与状态。
   const sleepPanel = document.createElement('div');
   sleepPanel.id = 'ngSleepPanel'; sleepPanel.hidden = true;
-  sleepPanel.innerHTML = '<span class="ng-action-icon" aria-hidden="true">😴</span><p>小人正在休息，闭上眼睛睡一觉～</p><button id="ngSleepToggle" type="button" class="tool">让小人睡觉</button>';
+  sleepPanel.innerHTML = '<span class="ng-action-icon" aria-hidden="true">😴</span><p>我们就这样休息一会儿吧，闭上眼睛睡一觉～</p><button id="ngSleepToggle" type="button" class="tool">哄他睡</button>';
   $('.panel').appendChild(sleepPanel);
   const sleepToggle = $('#ngSleepToggle');
   let sleep = null;
@@ -12419,24 +12581,26 @@ function ngPoseHug(v,dt){
     if (!v || G.mode !== 'sleep' || sleep) return;
     if (v.state !== 'stand') { try { say('等小人站稳了再睡觉哦～', 1.8, ''); } catch (_) {} return; }
     cancelAux(); clearDialogue(); muteAux();
-    sleep = { v, t: 0, zzz: 0 };
-    sleepPanel.querySelector('p').textContent = '晚安，谢谢你爱我，我先睡一会儿啦～';
+    ensureBed();
+    sleep = { v, t: 0, zzz: 0, bed: true, homePos: v.root.position.clone(), homeQ: v.root.quaternion.clone() };
+    sleepPanel.querySelector('p').textContent = '我们就这样休息一会儿吧，晚安，谢谢你爱我～';
     sleepToggle.textContent = '叫醒小人';
-    sleepSay('晚安，谢谢你爱我，我先睡一会儿啦～');
+    sleepSay('我们就这样休息一会儿吧，晚安，谢谢你爱我～');
     SFX.unlock();
   }
   function wakeSleep(silent) {
     if (!sleep) return;
-    const v = sleep.v; sleep = null;
+    const v = sleep.v, homePos = sleep.homePos, homeQ = sleep.homeQ; sleep = null;
     try { restorePose(); } catch (_) {}
     if (v) {
+      try { if (homePos) v.root.position.copy(homePos); if (homeQ) v.root.quaternion.copy(homeQ); } catch (_) {}
       try { window.__SC_LEGS?.squat(v, 0); } catch (_) {}
       try { for (const e of v.eyes) { e.lidU.rotation.x = lerp(1.62, -1.25, 1); e.lidL.rotation.x = lerp(-1.62, 1.4, 1); } } catch (_) {}
       try { v._mutterLeft = 4; } catch (_) {}
     }
     if (!silent && v) sleepSay('睡醒啦，睡得好香呀，谢谢你爱我～');
     sleepPanel.querySelector('p').textContent = '小人休息好了，元气满满！';
-    sleepToggle.textContent = '让小人睡觉';
+    sleepToggle.textContent = '哄他睡';
   }
   function toggleSleep() { if (sleep) wakeSleep(false); else enterSleep(); }
   sleepToggle.addEventListener('click', ev => { ev.stopPropagation(); SFX.unlock(); toggleSleep(); });
@@ -12467,11 +12631,16 @@ function ngPoseHug(v,dt){
     v._mutterLeft = 60;
     try { rememberPose(v); } catch (_) {}
     try {
-      window.__SC_LEGS?.squat(v, .55, 1);
-      v.body.rotation.x = lerp(v.body.rotation.x, -0.08, 0.12);
-      v.torso.rotation.x = lerp(v.torso.rotation.x, 0.08, 0.12);
-      v.headPivot.rotation.x = lerp(v.headPivot.rotation.x, -0.16, 0.12);
+      const bed = !!sleep.bed;
+      window.__SC_LEGS?.squat(v, bed ? .82 : .55, 1);
+      v.body.rotation.x = lerp(v.body.rotation.x, bed ? -0.30 : -0.08, 0.12);
+      v.torso.rotation.x = lerp(v.torso.rotation.x, bed ? 0.16 : 0.08, 0.12);
+      v.headPivot.rotation.x = lerp(v.headPivot.rotation.x, bed ? -0.22 : -0.16, 0.12);
       v.headPivot.rotation.z = 0.05 * Math.sin(G.time * 1.4);
+      if (bed) {
+        v.root.position.x = lerp(v.root.position.x, BED_SEAT.x, 1 - Math.exp(-2.6 * dt));
+        v.root.position.z = lerp(v.root.position.z, BED_SEAT.z, 1 - Math.exp(-2.6 * dt));
+      }
       for (const e of v.eyes) { const open = .02; e.lidU.rotation.x = lerp(1.62, -1.25, open); e.lidL.rotation.x = lerp(-1.62, 1.4, open * .6 + .4); }
     } catch (_) {}
     sleep.zzz -= dt;
@@ -12480,7 +12649,7 @@ function ngPoseHug(v,dt){
   }
 
 
-  renderMode();showItemHelp();
+  G.mode = 'care'; renderMode(); showItemHelp();
   window.__NG2={version:'NG4_20260919',config:CFG,beginIntro,beginTitle,afterAppearance,recover,dodgeChance,throwFood,cancelAux,
     inspect:()=>({mode:G.mode,intro:introStage,foods:foods.length,foodPhases:foods.map(p=>p.phase),eating:!!eating,
       washing:!!auxPointer,water:water.count,waterDrops:waterDrops.length,stains:stains.length,crumbs:crumbs.length,foodPositions:foods.map(p=>({type:FOOD_MENU[p.type].name,phase:p.phase,xyz:p.g.position.toArray(),scale:p.g.scale.toArray()})),stats:{...stats},sparkles:sparks.count,health:G.v?health(G.v):0,dodgeChance:dodgeChance(G.v)})};
@@ -14218,6 +14387,7 @@ function driveFace(dt) {
     mouth = { open: 1, smile: -.7, smirk: 0, wide: 1 + .08 * Math.sin(T0 * 21) }; shape = 'o';
   }
   open *= 1 - blinking;
+  if (v._scHappyUntil && G.time < v._scHappyUntil) open = Math.min(open, .42);
   if (popped) { const awake = 1 - ML.faint; open = 1; pup = mix(.62, .46, awake); px = Math.sin(T0 * 33) * .012 * awake; py = Math.cos(T0 * 29) * .012 * awake + .016 * ML.faint; }
   const k = 1 - Math.exp(-22 * dt);
   FACE.open += (open - FACE.open) * k; FACE.pup += (pup - FACE.pup) * k; FACE.px += (px - FACE.px) * k; FACE.py += (py - FACE.py) * k;
@@ -14233,6 +14403,7 @@ function driveFace(dt) {
   });
   // 입
   Object.assign(TG, mouth); M.shape = shape; M.talk = 0;
+  if (v._scHappyUntil && G.time < v._scHappyUntil && v.ouch <= 0) { Object.assign(TG, { open: .04, smile: .9, smirk: 0, wide: .82 }); M.shape = 'flat'; }
   const before = M.open + M.smile * 3 + M.smirk * 7 + M.wide * 11;
   M.open = damp(M.open, TG.open, 22, dt); M.smile = damp(M.smile, TG.smile, 12, dt); M.smirk = damp(M.smirk, 0, 12, dt); M.wide = damp(M.wide, TG.wide, 12, dt);
   const after = M.open + M.smile * 3 + M.smirk * 7 + M.wide * 11;
@@ -14243,7 +14414,8 @@ function driveFace(dt) {
   const tintWant = Math.max(pressing ? sat(Math.pow(p, 1.3) * .95) : ML.pain * .35, .3 * ML.wear, FACE.carry);      // 누적이 쌓인 만큼은 평소에도 벌겋다
   FACE.tint = damp(FACE.tint, tintWant, pressing ? 6 : 1.6, dt);
   applyTint(FACE.tint, ML.gut);
-  const blush = sat(FACE.tint * 1.2);
+  const scHappyBlush = v._scHappyUntil && G.time < v._scHappyUntil ? 1 : 0;
+  const blush = scHappyBlush || sat(FACE.tint * 1.2);
   if (Math.abs(blush - v.blush) > .04) { v.blush = blush; v.faceDirty = true; }
   // 눈물
   // 아프면 고여서 떨어지는 건 그대로. 누적이 쌓인 뒤에는 쥘 때마다 물총처럼 뻗는다(뻗는 방울은 emitFluids가 낸다).
